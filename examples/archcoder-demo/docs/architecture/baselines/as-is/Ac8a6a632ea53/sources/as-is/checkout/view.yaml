@@ -1,0 +1,99 @@
+id: checkout
+kind: sequence
+mode: as-is
+scope: orders
+source: sources/as-is/checkout/content.puml
+layout_source: sources/as-is/checkout/layout.yaml
+description_name: 提交与扣款
+description: 提交、金额冲突、重复请求与扣款状态回写。
+theme: editorial-light
+entity_refs:
+- caller
+- orders
+- order_db
+- payment
+relation_refs: []
+evidence_refs:
+- ev_submit
+- ev_lookup
+- ev_ddl
+- ev_init
+requirement_refs:
+- req_async
+- req_unique
+- req_money
+- req_status
+- req_conflict
+alias_map:
+  caller: caller
+  orders: orders
+  order_db: order_db
+  payment: payment
+local_aliases: []
+notation: UML
+constructs: []
+visual_strategy: strict-semantic
+elements:
+- id: failure
+  kind: branch
+  label: 同一订单号已有记录
+  evidence_refs: &id001
+  - ev_submit
+  - ev_lookup
+  requirement_refs:
+  - req_unique
+  - req_conflict
+- id: lookup
+  kind: message
+  label: 查询订单号与金额
+  evidence_refs: *id001
+  requirement_refs:
+  - req_unique
+  - req_status
+  - req_conflict
+- id: conflict
+  kind: branch
+  label: 金额与已有订单不同
+  evidence_refs: *id001
+  requirement_refs:
+  - req_conflict
+- id: replay
+  kind: message
+  label: 返回已保存的状态
+  evidence_refs: *id001
+  requirement_refs:
+  - req_unique
+  - req_status
+- id: persist
+  kind: message
+  label: 保存待扣款订单
+  evidence_refs: &id002
+  - ev_ddl
+  - ev_init
+  - ev_submit
+  requirement_refs:
+  - req_async
+  - req_status
+- id: send
+  kind: message
+  label: 同步调用 charge(order)
+  evidence_refs:
+  - ev_submit
+  requirement_refs:
+  - req_async
+- id: complete
+  kind: message
+  label: 保存扣款结果与状态
+  evidence_refs: *id002
+  requirement_refs:
+  - req_status
+  - req_unique
+- id: begin_tx
+  kind: message
+  label: 开始 SQLite 写事务
+  evidence_refs:
+  - ev_submit
+  requirement_refs:
+  - req_unique
+  - req_conflict
+parent_view: containers

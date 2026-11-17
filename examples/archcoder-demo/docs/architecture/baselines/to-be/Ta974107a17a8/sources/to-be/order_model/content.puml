@@ -1,0 +1,12 @@
+@startuml
+class "$N_order" as order {
+ + id : str
+ + $L_total
+}
+class "$N_submission" as submission <<module>> {
+ + submit(order)
+ + lookup(order_id)
+ + consume_charge(order)
+}
+submission ..> order : 使用订单与金额
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+caption $N_order_rows
+state "$L_pending" as pending
+state "$L_paid" as paid
+state "$L_declined" as declined
+[*] --> pending : $L_accept
+pending --> paid : $L_charged
+pending --> declined : $L_rejected
+note bottom of pending
+待扣款状态仅在写事务内部；
+查询看见已提交的最终状态。
+end note
+@enduml

@@ -1,177 +1,123 @@
 # ArchCoder
 
-在编程智能体的对话中，用架构图理解项目、讨论设计，并核对代码实现。
+[简体中文](README.zh-CN.md)
 
-- **To-Be**：从需求意图生成目标设计，关联需求与验收条件。
-- **As-Is**：从源码提取当前架构，保留可定位的代码依据。
-- **图内对照**：并排展示目标与实现，定位差异，继续交给 Agent 修改和验证。
+Use architecture diagrams to understand code, design changes, and review implementations. ArchCoder is a skill for coding agents. It turns source code and requirements into interactive diagrams and links diagram elements to their evidence.
 
-安装、源码分析、建模、渲染和验收由 Agent 执行。下面的示例均输入到编程智能体的对话框中。
+[Quick start](#quick-start) · [Order demo](#order-demo) · [Example prompts](#example-prompts) · [Installation and upgrades](#installation-and-upgrades)
 
-[安装与升级](#安装与升级) · [开始使用](#开始使用) · [常用对话](#常用对话)
+![C4 container diagram showing the customer, Python CLI, and SQLite database](examples/archcoder-demo/docs/architecture/images/order-architecture.png)
 
-## 安装与升级
+## Quick start
 
-### 安装到当前项目
+### 1. Install the skill
 
-取得本仓库或解压 `archcoder-skill.zip` 后，在目标项目中启动编程智能体，将下面的路径替换为本机实际位置：
+Open the project where you want to use ArchCoder in Codex, Claude Code, or another coding agent. Send the agent this prompt.
 
 ```text
-请使用 /path/to/archcoder/install.py 将 ArchCoder 安装到当前项目的
-.agents/skills/archcoder，并完成依赖检查、Python 环境与 Chromium 配置。
-检查系统依赖，报告安装位置和检查结果；如有未完成的配置，请明确说明。
+Get ArchCoder from https://github.com/tanhaoai/ArchCoder and read the repository README.
+Use archcoder/install.py to install the skill in this project and set up its environment.
+For Codex, use .agents/skills/archcoder. For Claude Code, use .claude/skills/archcoder.
+For other agents, use the project-level skill directory supported by the current tool.
+Report the installation path and toolchain check results.
 ```
 
-`/path/to/archcoder` 是包含 `SKILL.md` 和 `install.py` 的目录。安装后，技能随当前项目使用。
+If you already have a local checkout or an extracted skill package, give the agent its path or follow the [manual installation steps](#manual-installation).
 
-### 安装到个人技能目录
-
-需要在多个项目中使用时，告诉 Agent 具体安装位置：
-
-| 智能体 | 个人安装位置 |
-|---|---|
-| Codex | `~/.codex/skills/archcoder` |
-| Claude Code | `~/.claude/skills/archcoder` |
-
-例如：
+### 2. Generate diagrams from code or requirements
 
 ```text
-请使用 /path/to/archcoder/install.py 将 ArchCoder 安装到
-~/.codex/skills/archcoder，完成环境配置和依赖检查，供我的多个项目使用。
+Use ArchCoder to generate As-Is diagrams for this project, backed by source evidence.
+Focus on the main request paths, state writes, and error handling.
+Run the checks and give me links to the generated pages.
 ```
 
-运行环境需要 Python 3.11+、Java 17+、Graphviz、fontconfig 和可用字体。PlantUML/C4 随包提供，Python 依赖和 Chromium 由安装脚本配置。首次配置通常需要联网，配置完成后可以离线生成和阅读。系统依赖由 Agent 根据当前环境与权限处理。
+To start from requirements, ask for a To-Be design and provide the requirements, intended workflow, and acceptance criteria. Once the skill is available, invoke it with `$archcoder` in Codex or `/archcoder` in Claude Code. You can also ask the agent to read `SKILL.md` in the installation directory.
 
-Agent 在各平台统一通过 Python 入口调用工具，由入口选择本机环境，无需用户执行或激活 Shell。当前 macOS 已做实际运行验收；Linux 已在隔离容器验证入口、中文路径与参数传递，完整绘图流程仍需验收；Windows 目前只有路径和依赖分支的模拟测试。Windows 还需配置系统默认不提供的 fontconfig，Agent 会报告缺失项。
+### 3. Review and iterate in the diagram
 
-### 更新已有安装
+Select a component, message, or field to see its requirements or source evidence. Use **Copy reference** (「复制定位信息」) to share the exact diagram location with the agent. When a project has both To-Be and As-Is diagrams, enable **Compare target and implementation** (「对比目标与实现」) to see them side by side.
 
-取得新版安装包后，在 Agent 对话中输入：
+## Order demo
+
+The demo uses a Python CLI and SQLite to submit orders, simulate successful and declined payments, look up status, and handle duplicate submissions. The As-Is implementation charges synchronously. The To-Be design acknowledges the order first and leaves charging to a consumer. The screenshots show the demo in Chinese. [Run the demo and generate its pages (Chinese)](examples/archcoder-demo/docs/architecture/README.md)
+
+### Compare target and implementation
+
+Open the checkout sequence diagram and select the payment timing difference. The reader shows the target event and current call side by side, with the relevant requirements and source evidence.
+
+![Checkout sequence diagrams showing the asynchronous design, synchronous implementation, and selected payment difference](examples/archcoder-demo/docs/architecture/images/order-comparison.png)
+
+### Explore the data model
+
+Inspect how orders relate to payment records. Select a table to view its fields, constraints, and SQLite DDL evidence.
+
+![Order and payment data model with the orders table fields and constraints open](examples/archcoder-demo/docs/architecture/images/order-data-model.png)
+
+### Trace a diagram element to source
+
+Select a field or function in the class diagram and open its evidence. The complete file opens with line numbers and highlights the referenced line.
+
+![Source reader showing the order amount field highlighted in orders.py](examples/archcoder-demo/docs/architecture/images/order-source.png)
+
+## Example prompts
+
+**Design from requirements**
 
 ```text
-请使用 /path/to/new/archcoder/install.py 更新当前项目已安装的 ArchCoder。
-保留升级备份，检查本地定制和依赖变化，完成必要的环境配置并验证安装可用。
-随后按新版 Skill 检查现有架构资料，更新受影响的图并给我最新页面链接。
+Use ArchCoder to create a To-Be design from requirements.md.
+Design asynchronous charging after order acceptance and handle duplicate requests.
+Link each acceptance criterion to the relevant elements.
 ```
 
-安装器会保留受管理安装的备份；发现本地修改时停止覆盖。依赖兼容时保留已有环境，重新配置失败时恢复原安装。旧格式架构资料需要迁移时，由 Agent 按 Skill 的迁移流程处理并保留备份。
-
-## 开始使用
-
-在已识别该技能的 Codex 会话中输入：
+**Change a specific diagram element**
 
 ```text
-$archcoder 分析当前项目的订单模块，生成 As-Is 架构图。
-重点解释提交订单、扣款和失败处理，保留源码证据，
-完成图像及浏览器检查后给我页面链接。
+Update the target design at [paste the copied reference].
+Describe state transitions after a failure and how duplicate requests are handled.
+Update the affected diagrams.
 ```
 
-如果智能体没有发现技能，明确指定入口：
+**Review code against acceptance criteria**
 
 ```text
-请读取当前项目 .agents/skills/archcoder/SKILL.md，按其中的流程分析订单模块，
-生成有源码依据的 As-Is 架构图，并给我检查结果和可打开的页面链接。
+Update the As-Is diagrams from the latest source and compare them with To-Be.
+Flag deviations and places where evidence is missing. Show the relevant requirements,
+acceptance criteria, and source when I select an element. Send links to the pages.
 ```
 
-使用个人安装时，将路径换成对应安装目录。Agent 会根据任务选择视图，并执行 Skill 中的工具与检查流程。
-
-## 常用对话
-
-### 理解现有项目
+**Share an offline copy**
 
 ```text
-用 ArchCoder 帮我理解这个项目。先梳理入口、模块边界、外部依赖和主要调用链，
-生成 As-Is 总览与必要的细节图，覆盖主要流程和异常分支。
-每个关键判断提供源码依据，列出已分析的范围、遗漏和无法确认的内容。
+Check the current architecture and export an offline package with the available modes
+and source evidence. Tell my teammates which file to open after extracting it.
 ```
 
-也可以指定更小的范围：“只分析支付模块”“补充 OrderService 的类图”“解释订单表与支付表的关系”。
+## Installation and upgrades
 
-### 从需求设计目标架构
+The skill lives in [`archcoder/`](archcoder/SKILL.md). To use it across several projects, install it at `~/.agents/skills/archcoder` for Codex or `~/.claude/skills/archcoder` for Claude Code. [Codex skills](https://developers.openai.com/codex/skills) · [Claude Code skills](https://code.claude.com/docs/en/skills)
 
-```text
-用 ArchCoder 读取 requirements.md，为异步订单处理生成 To-Be。
-下单后立即返回受理结果，由消费者完成扣款；重复消息不能重复扣款。
-把需求和验收条件关联到图中元素，列出设计决策、假设和未解决的问题。
-本次先完成目标设计。
+ArchCoder requires Python 3.11+, Java 17+, Graphviz, fontconfig, and readable CJK fonts. PlantUML and C4 are bundled. The installer sets up Python packages and Chromium. Initial setup typically needs internet access. After setup, you can generate and view diagrams offline. [System requirements and platform validation](archcoder/references/platforms.md)
+
+### Manual installation
+
+Clone the repository or extract the skill package. Replace the placeholder with the local path to `archcoder/install.py` and run the command for your agent from the target project root.
+
+```bash
+# Codex
+python "/path/to/archcoder/install.py" --project . --setup
+
+# Claude Code
+python "/path/to/archcoder/install.py" --dest .claude/skills/archcoder --setup
 ```
 
-没有需求文件时，可以直接描述业务意图，让 Agent 整理需求和验收条件。To-Be 和 As-Is 都可以单独使用。
+### Upgrades
 
-### 指出图中哪里需要修改
+Ask the agent to use the new version of `install.py` to update the installed copy and check its dependencies. The installer backs up managed installations, checks for local changes, and reuses a compatible environment. Use the migration command to upgrade older architecture workspaces.
 
-打开 Agent 交付的页面，点击元素或差异，使用「复制定位信息」，然后发送：
+Source architecture files live in `docs/architecture/` in the target project. Generated pages and offline packages go in `.cache/archcoder/`. Each mode has one current set of pages. Git tracks history.
 
-```text
-用 ArchCoder 修改下面定位信息对应的目标设计：
-[粘贴页面复制的完整定位信息]
-把这条调用改成异步事件，补充消费失败重试和幂等处理，更新受影响的图。
-含义未变的图和元素沿用现有标识。
-```
-
-如果怀疑现状图画错，可以说：
-
-```text
-请核查下面位置的源码依据，我认为这里使用线程池执行：
-[粘贴定位信息]
-根据当前代码修正 As-Is，并解释判断依据。
-```
-
-### 对照目标与实现
-
-```text
-用 ArchCoder 重新分析当前代码的 As-Is，与已有 To-Be 对照。
-逐项核查接口属性、需求和验收条件，给出目标依据与实际源码。
-把漏实现、实现偏差和证据不足的项放到图上，完成检查后给我页面链接。
-```
-
-在任一模式页面勾选「对比目标与实现」，即可并排看图。点击提醒查看具体属性、目标验收条件与实现代码；需要继续修改时，将定位信息发回 Agent。
-
-### 按目标实现代码，再核查结果
-
-```text
-请按 To-Be 实现异步扣款，并遵循本项目的开发和测试约定。
-完成后用 ArchCoder 重新分析受影响的代码，更新 As-Is 和对照结论。
-列出已满足的验收条件、测试结果，以及仍未解决的差异。
-```
-
-只请求分析或画图时，Agent 默认读取应用代码并更新架构资料；这段请求同时授权了相应的代码实现工作。
-
-### 更新代码后的架构图
-
-```text
-我刚修改了支付接口。用 ArchCoder 检查变更及其调用方，更新受影响的 As-Is 图，
-重新核对 To-Be，保留含义未变的图和元素标识。给我最新页面链接。
-```
-
-每种模式只展示当前结果，历史由 Git 管理。静态页面不会实时读取源码，代码变化后需要让 Agent 重新分析。
-
-### 补齐分析覆盖
-
-```text
-用 ArchCoder 检查当前分析覆盖，补齐范围内尚未核查的核心能力。
-从入口、任务与插件注册、状态存储和外部接口反查遗漏，补充必要的图。
-说明使用了哪些语言分析工具、哪些结论有代码或测试依据、哪些问题仍无法确认。
-```
-
-Agent 应区分分析覆盖与图形验收；图能正常显示不代表全项目已分析完毕。语言适配及已验证能力见 [语言支持矩阵](references/analysis/language-support.md)。
-
-### 处理误报或分享结果
-
-```text
-请核查下面差异是否为误报：
-[粘贴定位信息和原因]
-根据需求、源码或验证结果更新审查结论，并重新生成相关页面。
-```
-
-```text
-请将我从页面导出的提醒处理文件导入当前项目，让团队共享处理记录。
-保留正式审查结论，指出因依据变化而无法继续采用的处理项。
-```
-
-```text
-用 ArchCoder 检查当前架构结果，完成验收后导出包含现有模式和源码证据的离线包，
-给我下载位置，并告诉我同事解压后应该打开哪个文件。
-```
-
-Agent 会交付可打开的 HTML 页面或离线 ZIP，以及实际检查结果。日常修改通过对话和页面复制的定位信息完成。
+- [Dual-mode workspace and migration](archcoder/references/repository-workflow.md)
+- [Stable references and copy format](archcoder/references/element-addresses.md)
+- [Comparison, feedback, and implementation tasks](archcoder/references/workflows/review.md)
+- [Language support and parser coverage](archcoder/references/analysis/language-support.md)

@@ -1,0 +1,47 @@
+schema_version: 2
+mappings:
+- id: map_91b63de5f143bbf9
+  target:
+  - local:checkout:send
+  actual:
+  - local:checkout:send
+- id: map_01baa0c02714129b
+  target:
+  - local:order_model:total
+  actual:
+  - local:order_model:total
+reviews:
+- id: async_delivery
+  target_revision: Ta974107a17a8
+  actual_revision: Ac8a6a632ea53
+  status: deviation
+  summary: 目标要求异步事件，当前为同步函数调用
+  rationale: orders.py:46–71 中 submit 直接同步调用 charge，成功或拒绝状态随写事务提交。目标先持久化待扣款订单并返回，由消费者完成扣款。
+  evidence_refs:
+  - ev_submit
+  requirement_refs:
+  - req_async
+  criterion_refs:
+  - req_async/ac_async
+  disposition: change-code
+  tasks:
+  - 定义扣款事件与消费端接口
+  - 替换提交路径的同步扣款调用并补充失败处理
+  attribute: 调用方式
+  mapping_id: map_91b63de5f143bbf9
+- id: money_type
+  target_revision: Ta974107a17a8
+  actual_revision: Ac8a6a632ea53
+  status: conforms
+  summary: 订单金额声明为整数
+  rationale: Order.total 声明为 int，submit 校验为正整数；schema.sql 将金额约束为正数。
+  evidence_refs:
+  - ev_order
+  - ev_submit
+  - ev_ddl
+  requirement_refs:
+  - req_money
+  criterion_refs:
+  - req_money/ac_money
+  attribute: 金额类型
+  mapping_id: map_01baa0c02714129b

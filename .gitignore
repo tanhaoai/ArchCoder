@@ -1,7 +1,19 @@
+# Python environments and caches
+.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.venv/
+
+# Generated packages, test output, and local caches
+/dist/
+/output/
+*.zip
+.cache/
+
+# Local editor and OS metadata
+.idea/
 .DS_Store
-/.archcoder-install.json
-/toolchain.lock.json
+
+# Local examples and upstream checkouts
+/examples/*
+!/examples/archcoder-demo/

@@ -1,0 +1,23 @@
+@startuml
+actor "$N_caller" as caller
+participant "$N_orders" as orders
+database "$N_order_db" as order_db
+participant "$N_payment" as payment
+caller -> orders : submit(order)
+orders -> order_db : $L_lookup
+alt $L_failure
+ alt $L_conflict
+  orders --> caller : 拒绝请求
+ else 金额一致
+  orders --> caller : $L_replay
+ end
+else 首次请求
+ orders -> order_db : $L_persist
+ orders ->> payment : $L_send
+ orders --> caller : 返回已受理
+ note over order_db,payment
+  消费者扫描已提交的待扣款记录
+ end note
+ payment -> order_db : $L_complete
+end
+@enduml

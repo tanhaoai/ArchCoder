@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "entries": {
+    "entity:caller": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 1
+    },
+    "entity:orders": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 2
+    },
+    "entity:payment": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 3
+    },
+    "entity:order": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 4
+    },
+    "relation:submit": {
+      "prefix": "R",
+      "scope": "project",
+      "number": 1
+    },
+    "to-be:view:overview": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 1
+    },
+    "to-be:view:checkout": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 2
+    },
+    "to-be:local:checkout:send": {
+      "prefix": "M",
+      "scope": "to-be:checkout",
+      "number": 1
+    },
+    "to-be:local:checkout:failure": {
+      "prefix": "B",
+      "scope": "to-be:checkout",
+      "number": 1
+    },
+    "to-be:view:order_model": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 3
+    },
+    "to-be:local:order_model:total": {
+      "prefix": "F",
+      "scope": "to-be:order_model",
+      "number": 1
+    },
+    "as-is:view:overview": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 4
+    },
+    "as-is:view:checkout": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 5
+    },
+    "as-is:local:checkout:send": {
+      "prefix": "M",
+      "scope": "as-is:checkout",
+      "number": 1
+    },
+    "as-is:local:checkout:failure": {
+      "prefix": "B",
+      "scope": "as-is:checkout",
+      "number": 1
+    },
+    "as-is:local:checkout:audit": {
+      "prefix": "M",
+      "scope": "as-is:checkout",
+      "number": 2
+    },
+    "as-is:view:order_model": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 6
+    },
+    "as-is:local:order_model:total": {
+      "prefix": "F",
+      "scope": "as-is:order_model",
+      "number": 1
+    },
+    "entity:submission": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 5
+    },
+    "to-be:view:containers": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 7
+    },
+    "to-be:view:components": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 8
+    },
+    "as-is:view:containers": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 9
+    },
+    "as-is:view:components": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 10
+    },
+    "relation:submission_order_model": {
+      "prefix": "R",
+      "scope": "project",
+      "number": 2
+    },
+    "as-is:local:order_model:order_id": {
+      "prefix": "F",
+      "scope": "as-is:order_model",
+      "number": 2
+    },
+    "as-is:local:order_model:submit_function": {
+      "prefix": "F",
+      "scope": "as-is:order_model",
+      "number": 3
+    },
+    "as-is:local:order_model:charge_function": {
+      "prefix": "F",
+      "scope": "as-is:order_model",
+      "number": 4
+    },
+    "entity:order_db": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 6
+    },
+    "entity:order_rows": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 7
+    },
+    "entity:payment_rows": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 8
+    },
+    "relation:order_persistence": {
+      "prefix": "R",
+      "scope": "project",
+      "number": 3
+    },
+    "relation:payment_order": {
+      "prefix": "R",
+      "scope": "project",
+      "number": 4
+    },
+    "as-is:local:checkout:lookup": {
+      "prefix": "M",
+      "scope": "as-is:checkout",
+      "number": 3
+    },
+    "as-is:local:checkout:conflict": {
+      "prefix": "B",
+      "scope": "as-is:checkout",
+      "number": 2
+    },
+    "as-is:local:checkout:replay": {
+      "prefix": "M",
+      "scope": "as-is:checkout",
+      "number": 4
+    },
+    "as-is:local:checkout:persist": {
+      "prefix": "M",
+      "scope": "as-is:checkout",
+      "number": 5
+    },
+    "as-is:local:checkout:complete": {
+      "prefix": "M",
+      "scope": "as-is:checkout",
+      "number": 6
+    },
+    "as-is:local:checkout:begin_tx": {
+      "prefix": "M",
+      "scope": "as-is:checkout",
+      "number": 7
+    },
+    "as-is:local:order_model:lookup_function": {
+      "prefix": "F",
+      "scope": "as-is:order_model",
+      "number": 5
+    },
+    "as-is:view:order_data": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 11
+    },
+    "as-is:view:order_lifecycle": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 12
+    },
+    "as-is:local:order_lifecycle:pending": {
+      "prefix": "S",
+      "scope": "as-is:order_lifecycle",
+      "number": 1
+    },
+    "as-is:local:order_lifecycle:paid": {
+      "prefix": "S",
+      "scope": "as-is:order_lifecycle",
+      "number": 2
+    },
+    "as-is:local:order_lifecycle:declined": {
+      "prefix": "S",
+      "scope": "as-is:order_lifecycle",
+      "number": 3
+    },
+    "as-is:local:order_lifecycle:accept": {
+      "prefix": "T",
+      "scope": "as-is:order_lifecycle",
+      "number": 1
+    },
+    "as-is:local:order_lifecycle:charged": {
+      "prefix": "T",
+      "scope": "as-is:order_lifecycle",
+      "number": 2
+    },
+    "as-is:local:order_lifecycle:rejected": {
+      "prefix": "T",
+      "scope": "as-is:order_lifecycle",
+      "number": 3
+    },
+    "to-be:local:checkout:lookup": {
+      "prefix": "M",
+      "scope": "to-be:checkout",
+      "number": 2
+    },
+    "to-be:local:checkout:conflict": {
+      "prefix": "B",
+      "scope": "to-be:checkout",
+      "number": 2
+    },
+    "to-be:local:checkout:replay": {
+      "prefix": "M",
+      "scope": "to-be:checkout",
+      "number": 3
+    },
+    "to-be:local:checkout:persist": {
+      "prefix": "M",
+      "scope": "to-be:checkout",
+      "number": 4
+    },
+    "to-be:local:checkout:complete": {
+      "prefix": "M",
+      "scope": "to-be:checkout",
+      "number": 5
+    },
+    "to-be:view:order_data": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 13
+    },
+    "to-be:view:order_lifecycle": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 14
+    },
+    "to-be:local:order_lifecycle:pending": {
+      "prefix": "S",
+      "scope": "to-be:order_lifecycle",
+      "number": 1
+    },
+    "to-be:local:order_lifecycle:paid": {
+      "prefix": "S",
+      "scope": "to-be:order_lifecycle",
+      "number": 2
+    },
+    "to-be:local:order_lifecycle:declined": {
+      "prefix": "S",
+      "scope": "to-be:order_lifecycle",
+      "number": 3
+    },
+    "to-be:local:order_lifecycle:accept": {
+      "prefix": "T",
+      "scope": "to-be:order_lifecycle",
+      "number": 1
+    },
+    "to-be:local:order_lifecycle:charged": {
+      "prefix": "T",
+      "scope": "to-be:order_lifecycle",
+      "number": 2
+    },
+    "to-be:local:order_lifecycle:rejected": {
+      "prefix": "T",
+      "scope": "to-be:order_lifecycle",
+      "number": 3
+    }
+  }
+}

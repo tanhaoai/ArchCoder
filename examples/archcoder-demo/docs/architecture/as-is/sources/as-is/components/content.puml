@@ -1,0 +1,7 @@
+@startuml
+Container_Boundary(orders, $N_orders) {
+ Component(submission, $N_submission, "Python module", $D_submission)
+ Component(payment, $N_payment, "Python function", $D_payment)
+}
+Rel(submission, payment, "同步执行模拟扣款")
+@enduml

@@ -1,0 +1,296 @@
+schema_version: 2
+claim: complete
+scope: 订单 CLI 的异步扣款目标设计，覆盖接收、重复请求、状态查询与本地持久化。
+areas:
+- id: sample
+  source: repo
+  paths:
+  - orders.py
+  - requirements.md
+  - schema.sql
+  obligation_refs:
+  - checkout
+  - data
+  - persistence
+- id: tooling
+  source: repo
+  paths:
+  - .gitignore
+  obligation_refs: []
+  reason: Generated ignore configuration
+discovery:
+- id: submit
+  source: repo
+  path: orders.py
+  kind: entrypoint
+  obligation_refs:
+  - checkout
+- id: order
+  source: repo
+  path: orders.py
+  kind: contract
+  obligation_refs:
+  - data
+- id: sqlite
+  source: repo
+  path: schema.sql
+  kind: store
+  persistence: persistent
+  evidence_refs: &id001
+  - ev_duplicate_req
+  - ev_status_req
+  - ev_conflict_req
+  obligation_refs:
+  - persistence
+obligations:
+- id: checkout
+  capability: Order submission and charge
+  owner: orders
+  core: true
+  entrypoints:
+  - submit
+  outcomes:
+  - 受理、扣款成功、扣款拒绝或金额冲突。
+  state_owners:
+  - SQLite orders 记录订单状态，payments 记录每单扣款结果。
+  contracts:
+  - 按订单号复用已保存结果；金额使用整数最小货币单位。
+  failure_paths:
+  - 金额冲突时拒绝请求；扣款拒绝时保存 declined。
+  evidence_refs:
+  - ev_requirements
+  - ev_duplicate_req
+  - ev_status_req
+  - ev_conflict_req
+  view_refs:
+  - overview
+  - containers
+  - components
+  - checkout
+  - order_model
+  code_detail: Order fields explained in class view; control flow in checkout
+  diagram_needs:
+  - class
+  - sequence
+  status: covered
+  gaps: []
+- id: data
+  capability: Order data contract
+  owner: orders
+  core: true
+  entrypoints:
+  - Order
+  outcomes:
+  - Integer amount declaration
+  state_owners:
+  - SQLite orders 记录订单状态，payments 记录每单扣款结果。
+  contracts:
+  - 按订单号复用已保存结果；金额使用整数最小货币单位。
+  failure_paths:
+  - 金额冲突时拒绝请求；扣款拒绝时保存 declined。
+  evidence_refs:
+  - ev_money_req
+  view_refs:
+  - order_model
+  code_detail: Order fields explained in class view; control flow in checkout
+  diagram_needs:
+  - class
+  status: covered
+  gaps: []
+- id: persistence
+  capability: 持久化订单、扣款记录与状态查询
+  owner: order_db
+  core: true
+  entrypoints:
+  - 订单提交与按订单号查询
+  outcomes:
+  - 读取可见的订单状态和扣款结果
+  state_owners:
+  - SQLite 订单与扣款表
+  contracts:
+  - 扣款记录的一对零或一关系和订单号外键
+  failure_paths:
+  - 缺失订单返回查询失败；金额冲突保留原记录
+  evidence_refs: *id001
+  view_refs:
+  - order_data
+  - order_lifecycle
+  - order_model
+  code_detail: 按订单号的 lookup 契约见 order_model，写路径见 checkout，字段见 schema.sql。
+  diagram_needs:
+  - er
+  - state
+  - class
+  status: covered
+  gaps: []
+diagram_assessments:
+  context:
+    decision: required
+    question: 系统边界、用户与外部依赖是什么？
+    rationale: Explain 系统边界、用户与外部依赖是什么？ within the declared order sample.
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs:
+    - overview
+  container:
+    decision: required
+    question: 逻辑应用、运行边界与存储如何协作？
+    rationale: Explain 逻辑应用、运行边界与存储如何协作？ within the declared order sample.
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs:
+    - containers
+  component:
+    decision: required
+    question: 各应用的核心职责、接口和状态由哪些组件负责？
+    rationale: Explain 各应用的核心职责、接口和状态由哪些组件负责？ within the declared order sample.
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs:
+    - components
+  class:
+    decision: required
+    question: 核心逻辑与安全风险涉及哪些代码对象及其关系？
+    rationale: Explain 核心逻辑与安全风险涉及哪些代码对象及其关系？ within the declared order sample.
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    - persistence
+    view_refs:
+    - order_model
+  sequence:
+    decision: required
+    question: 核心场景如何从入口完成，失败与异步交互怎样处理？
+    rationale: Explain 核心场景如何从入口完成，失败与异步交互怎样处理？ within the declared order sample.
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs:
+    - checkout
+  state:
+    decision: required
+    question: 是否存在需要单独说明的生命周期与合法状态转换？
+    rationale: 明确订单状态及转换路径。
+    evidence_refs: *id001
+    obligation_refs:
+    - persistence
+    view_refs:
+    - order_lifecycle
+  data-flow:
+    decision: covered-by-other
+    question: 数据转换、存储或信任边界是否需要独立解释？
+    rationale: 提交、金额读取与结果存储在 checkout 中有具体交互。
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs:
+    - checkout
+  deployment:
+    decision: not-applicable
+    question: 具体环境如何承载进程、实例与网络边界？
+    rationale: The declared example has no environment or deployment topology to model.
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs: []
+  er:
+    decision: required
+    question: 是否存在数据库、文件或其他持久化存储，其字段、键、约束和关联规则是什么？
+    rationale: SQLite 持久化字段和关系。
+    evidence_refs: *id001
+    obligation_refs:
+    - persistence
+    view_refs:
+    - order_data
+  activity:
+    decision: covered-by-other
+    question: 复杂分支、循环、并行与补偿流程是否需要独立解释？
+    rationale: 重复、冲突和首单分支在 checkout 中有具体交互。
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs:
+    - checkout
+  landscape:
+    decision: not-applicable
+    question: 范围是否跨多个独立系统及其所有者？
+    rationale: One order-processing system; external caller is already in the context
+      view.
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs: []
+  dynamic:
+    decision: covered-by-other
+    question: 是否有时序图尚未清晰表达的协作模式？
+    rationale: Checkout sequence already explains the same submission/charge collaboration.
+    evidence_refs:
+    - ev_requirements
+    obligation_refs:
+    - checkout
+    - data
+    view_refs:
+    - checkout
+code_review:
+  security_status: identified
+  rationale: Repeated charging affects payment integrity; inspect submission and amount
+    handling. This is a code-focus decision, not a vulnerability verdict.
+  evidence_refs:
+  - ev_requirements
+  - ev_duplicate_req
+  security_obligation_refs:
+  - checkout
+  targets:
+  - ref: entity:submission
+    symbol: orders.py:submit
+    role: core-logic
+    rationale: 提交和查询在同一个模块内处理，覆盖扣款结果写入和状态读取。
+    evidence_refs:
+    - ev_requirements
+    - ev_status_req
+    view_refs:
+    - order_model
+    obligation_refs:
+    - checkout
+    - persistence
+  - ref: entity:order
+    symbol: Order
+    role: core-logic
+    rationale: Defines the order identifier and integer amount contract.
+    evidence_refs:
+    - ev_money_req
+    view_refs:
+    - order_model
+    obligation_refs:
+    - data
+  - ref: entity:submission
+    symbol: orders.py:submit
+    role: security-risk
+    rationale: Handles repeated requests at the payment integrity boundary.
+    evidence_refs:
+    - ev_requirements
+    view_refs:
+    - order_model
+    obligation_refs:
+    - checkout

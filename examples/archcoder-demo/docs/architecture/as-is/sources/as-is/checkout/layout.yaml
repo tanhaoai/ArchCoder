@@ -1,0 +1,5 @@
+schema_version: '3.1'
+view_id: checkout
+engine: plantuml
+strategy: automatic
+constraints: {}

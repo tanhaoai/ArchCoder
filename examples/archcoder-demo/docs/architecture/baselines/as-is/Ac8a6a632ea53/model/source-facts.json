@@ -1,0 +1,2225 @@
+{
+  "schema_version": 1,
+  "scope": "selected-files",
+  "files": [
+    {
+      "source": "repo",
+      "path": "orders.py",
+      "dialect": "sqlite",
+      "language": "python",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "encoding": "utf-8",
+      "backend": {
+        "name": "python-ast",
+        "version": "3.13.2",
+        "adapter": 1
+      },
+      "status": "parsed",
+      "fact_count": 89
+    },
+    {
+      "source": "repo",
+      "path": "schema.sql",
+      "dialect": "sqlite",
+      "language": "sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "encoding": "utf-8",
+      "backend": {
+        "name": "sqlglot",
+        "version": "30.27.0",
+        "adapter": 1
+      },
+      "status": "parsed",
+      "fact_count": 18
+    }
+  ],
+  "facts": [
+    {
+      "kind": "call",
+      "symbol": "main.<call:submit_command.add_argument>",
+      "name": "submit_command.add_argument",
+      "owner": "main",
+      "line": 82,
+      "end_line": 82,
+      "properties": {
+        "callee": "submit_command.add_argument",
+        "expression": "submit_command.add_argument('total', type=int)",
+        "lexical_only": true
+      },
+      "id": "fact_0031162fb30dea47cafe0b3e",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "function",
+      "symbol": "submit",
+      "name": "submit",
+      "owner": "",
+      "line": 46,
+      "end_line": 71,
+      "properties": {
+        "signature": "submit(order: Order, database: Path, *, decline: bool=False) -> dict",
+        "async": false,
+        "returns": "dict",
+        "parameters": [
+          {
+            "name": "order",
+            "kind": "positional-or-keyword",
+            "annotation": "Order",
+            "default": ""
+          },
+          {
+            "name": "database",
+            "kind": "positional-or-keyword",
+            "annotation": "Path",
+            "default": ""
+          },
+          {
+            "name": "decline",
+            "kind": "keyword-only",
+            "annotation": "bool",
+            "default": "False"
+          }
+        ],
+        "decorators": []
+      },
+      "id": "fact_0c18c6debaafbde6eca3b7df",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "main.<write:parser>",
+      "name": "parser",
+      "owner": "main",
+      "line": 75,
+      "end_line": 75,
+      "properties": {
+        "target": "parser",
+        "value": "argparse.ArgumentParser(description=__doc__)",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_0dbae4b9a4ccdd1c5906a70e",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:order.id.strip>",
+      "name": "order.id.strip",
+      "owner": "submit",
+      "line": 47,
+      "end_line": 47,
+      "properties": {
+        "callee": "order.id.strip",
+        "expression": "order.id.strip()",
+        "lexical_only": true
+      },
+      "id": "fact_0f0fced78e277ef53ed33ff5",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "orders.nullability_31174af460e2",
+      "name": "nullability_31174af460e2",
+      "owner": "orders",
+      "line": 4,
+      "end_line": 4,
+      "properties": {
+        "constraint_kind": "nullability",
+        "fields": [
+          "status"
+        ],
+        "sql": "NOT NULL",
+        "nullable": false
+      },
+      "id": "fact_0f70741ac5f9960f93e0c8fd",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "<call:main>",
+      "name": "main",
+      "owner": "",
+      "line": 104,
+      "end_line": 104,
+      "properties": {
+        "callee": "main",
+        "expression": "main()",
+        "lexical_only": true
+      },
+      "id": "fact_10da905068078506530b8958",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:argparse.ArgumentParser>",
+      "name": "argparse.ArgumentParser",
+      "owner": "main",
+      "line": 75,
+      "end_line": 75,
+      "properties": {
+        "callee": "argparse.ArgumentParser",
+        "expression": "argparse.ArgumentParser(description=__doc__)",
+        "lexical_only": true
+      },
+      "id": "fact_1b8e5e18ec9fcc41e7a8cf0c",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "function",
+      "symbol": "charge",
+      "name": "charge",
+      "owner": "",
+      "line": 31,
+      "end_line": 33,
+      "properties": {
+        "signature": "charge(order: Order, *, decline: bool=False) -> int",
+        "async": false,
+        "returns": "int",
+        "parameters": [
+          {
+            "name": "order",
+            "kind": "positional-or-keyword",
+            "annotation": "Order",
+            "default": ""
+          },
+          {
+            "name": "decline",
+            "kind": "keyword-only",
+            "annotation": "bool",
+            "default": "False"
+          }
+        ],
+        "decorators": []
+      },
+      "id": "fact_1cdf565d6e3f654c88de2f96",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "table",
+      "symbol": "orders",
+      "name": "orders",
+      "owner": "",
+      "line": 1,
+      "end_line": 5,
+      "properties": {
+        "sql": "CREATE TABLE IF NOT EXISTS orders (id TEXT NOT NULL PRIMARY KEY, total INTEGER NOT NULL CHECK (total > 0), status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined')))"
+      },
+      "id": "fact_1ebd60f1953d7c6fb8e600b5",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "field",
+      "symbol": "Order.id",
+      "name": "id",
+      "owner": "Order",
+      "line": 13,
+      "end_line": 13,
+      "properties": {
+        "annotation": "str",
+        "value": "",
+        "declared": true,
+        "assignment": false,
+        "scope": "class",
+        "lexical_only": true,
+        "representative_assignment": false
+      },
+      "id": "fact_21b6922afa60cbc51da6b429",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "connect.<call:connection.execute>",
+      "name": "connection.execute",
+      "owner": "connect",
+      "line": 20,
+      "end_line": 20,
+      "properties": {
+        "callee": "connection.execute",
+        "expression": "connection.execute('PRAGMA foreign_keys = ON')",
+        "lexical_only": true
+      },
+      "id": "fact_220cc409ded37278b3ced1cf",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:connect>",
+      "name": "connect",
+      "owner": "main",
+      "line": 93,
+      "end_line": 93,
+      "properties": {
+        "callee": "connect",
+        "expression": "connect(args.db)",
+        "lexical_only": true
+      },
+      "id": "fact_2867eb276d27a0525645e54d",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "initialize.<call:database.parent.mkdir>",
+      "name": "database.parent.mkdir",
+      "owner": "initialize",
+      "line": 25,
+      "end_line": 25,
+      "properties": {
+        "callee": "database.parent.mkdir",
+        "expression": "database.parent.mkdir(parents=True, exist_ok=True)",
+        "lexical_only": true
+      },
+      "id": "fact_28d7252e33445a8f931f8f7e",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "submit.<write:existing>",
+      "name": "existing",
+      "owner": "submit",
+      "line": 52,
+      "end_line": 52,
+      "properties": {
+        "target": "existing",
+        "value": "lookup(connection, order.id)",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_2a9c3805e9c37f4c749ae698",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "import",
+      "symbol": "closing",
+      "name": "closing",
+      "owner": "",
+      "line": 6,
+      "end_line": 6,
+      "properties": {
+        "module": "contextlib",
+        "imported": "closing",
+        "alias": "",
+        "level": 0
+      },
+      "id": "fact_2c55c5e963968cf4b576ade6",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "initialize.<call:Path(__file__).with_name>",
+      "name": "Path(__file__).with_name",
+      "owner": "initialize",
+      "line": 26,
+      "end_line": 26,
+      "properties": {
+        "callee": "Path(__file__).with_name",
+        "expression": "Path(__file__).with_name('schema.sql')",
+        "lexical_only": true
+      },
+      "id": "fact_308c8982d3fe11715458f927",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:ValueError>",
+      "name": "ValueError",
+      "owner": "submit",
+      "line": 48,
+      "end_line": 48,
+      "properties": {
+        "callee": "ValueError",
+        "expression": "ValueError('Provide an order ID and a positive integer amount')",
+        "lexical_only": true
+      },
+      "id": "fact_3205a266ec6366a58ffe0354",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "module",
+      "symbol": "<module>",
+      "name": "<module>",
+      "owner": "",
+      "line": 1,
+      "end_line": 104,
+      "properties": {
+        "declaration_kind": "module",
+        "language": "python"
+      },
+      "id": "fact_36d506449ad9c0a046f42217",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:connection.execute>",
+      "name": "connection.execute",
+      "owner": "submit",
+      "line": 68,
+      "end_line": 70,
+      "properties": {
+        "callee": "connection.execute",
+        "expression": "connection.execute('UPDATE orders SET status = ? WHERE id = ?', (status, order.id))",
+        "lexical_only": true
+      },
+      "id": "fact_3b3e6968c70cbc950da0f183",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:commands.add_parser>",
+      "name": "commands.add_parser",
+      "owner": "main",
+      "line": 84,
+      "end_line": 84,
+      "properties": {
+        "callee": "commands.add_parser",
+        "expression": "commands.add_parser('status', help='Look up an order')",
+        "lexical_only": true
+      },
+      "id": "fact_3f66cd005d47d81309a3fb4f",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:charge>",
+      "name": "charge",
+      "owner": "submit",
+      "line": 62,
+      "end_line": 62,
+      "properties": {
+        "callee": "charge",
+        "expression": "charge(order, decline=decline)",
+        "lexical_only": true
+      },
+      "id": "fact_44c58732c30c81fd61d7451b",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:parser.add_argument>",
+      "name": "parser.add_argument",
+      "owner": "main",
+      "line": 76,
+      "end_line": 78,
+      "properties": {
+        "callee": "parser.add_argument",
+        "expression": "parser.add_argument('--db', type=Path, default=Path(__file__).parent / '.cache/demo/orders.sqlite3')",
+        "lexical_only": true
+      },
+      "id": "fact_4a68da9e36cdfed27be203b6",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "<call:dataclass>",
+      "name": "dataclass",
+      "owner": "",
+      "line": 11,
+      "end_line": 11,
+      "properties": {
+        "callee": "dataclass",
+        "expression": "dataclass(frozen=True)",
+        "lexical_only": true
+      },
+      "id": "fact_4aaab9db36e353d74834d7bd",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "connect.<write:connection>",
+      "name": "connection",
+      "owner": "connect",
+      "line": 18,
+      "end_line": 18,
+      "properties": {
+        "target": "connection",
+        "value": "sqlite3.connect(database)",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_4c46922ef9a91af4525cc199",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:closing>",
+      "name": "closing",
+      "owner": "submit",
+      "line": 50,
+      "end_line": 50,
+      "properties": {
+        "callee": "closing",
+        "expression": "closing(connect(database))",
+        "lexical_only": true
+      },
+      "id": "fact_4ef225e36c47f5803377431b",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "main.<branch:if>",
+      "name": "if",
+      "owner": "main",
+      "line": 95,
+      "end_line": 96,
+      "properties": {
+        "branch_kind": "if",
+        "condition": "result is None",
+        "lexical_only": true
+      },
+      "id": "fact_50ebe75e0544fd5795dd6351",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "<branch:if>",
+      "name": "if",
+      "owner": "",
+      "line": 103,
+      "end_line": 104,
+      "properties": {
+        "branch_kind": "if",
+        "condition": "__name__ == '__main__'",
+        "lexical_only": true
+      },
+      "id": "fact_520d84f71cca8efb2854538d",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "import",
+      "symbol": "argparse",
+      "name": "argparse",
+      "owner": "",
+      "line": 3,
+      "end_line": 3,
+      "properties": {
+        "module": "argparse",
+        "imported": "",
+        "alias": "",
+        "level": 0
+      },
+      "id": "fact_531c01f6694343c5c558f1bc",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "foreign-key",
+      "symbol": "payments.foreign_key_94e216fcf5be",
+      "name": "foreign_key_94e216fcf5be",
+      "owner": "payments",
+      "line": 10,
+      "end_line": 10,
+      "properties": {
+        "constraint_kind": "foreign-key",
+        "fields": [],
+        "sql": "FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT",
+        "from_fields": [
+          "order_id"
+        ],
+        "to_table": "orders",
+        "to_fields": [
+          "id"
+        ],
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT"
+      },
+      "id": "fact_540b86461aceb925d1062a9f",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "orders.check_d47a6bde5acc",
+      "name": "check_d47a6bde5acc",
+      "owner": "orders",
+      "line": 3,
+      "end_line": 3,
+      "properties": {
+        "constraint_kind": "check",
+        "fields": [
+          "total"
+        ],
+        "sql": "CHECK (total > 0)",
+        "expression": "total > 0"
+      },
+      "id": "fact_57a7cda37463f4b2c30c98a8",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:submit_command.add_argument>",
+      "name": "submit_command.add_argument",
+      "owner": "main",
+      "line": 81,
+      "end_line": 81,
+      "properties": {
+        "callee": "submit_command.add_argument",
+        "expression": "submit_command.add_argument('order_id')",
+        "lexical_only": true
+      },
+      "id": "fact_598164904f284bb916933515",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "column",
+      "symbol": "orders.total",
+      "name": "total",
+      "owner": "orders",
+      "line": 3,
+      "end_line": 3,
+      "properties": {
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "foreign_key": false
+      },
+      "id": "fact_598a29aca11256f33f54ccbe",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "main.<branch:except>",
+      "name": "except",
+      "owner": "main",
+      "line": 97,
+      "end_line": 98,
+      "properties": {
+        "branch_kind": "except",
+        "condition": "(ValueError, sqlite3.Error)",
+        "lexical_only": true
+      },
+      "id": "fact_5f80bd5437d4a919405daa47",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "charge.<branch:conditional-expression>",
+      "name": "conditional-expression",
+      "owner": "charge",
+      "line": 33,
+      "end_line": 33,
+      "properties": {
+        "branch_kind": "conditional-expression",
+        "condition": "decline",
+        "lexical_only": true
+      },
+      "id": "fact_622e81a455ecb34741b7ecd0",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "payments.primary_key_26eb88c88675",
+      "name": "primary_key_26eb88c88675",
+      "owner": "payments",
+      "line": 8,
+      "end_line": 8,
+      "properties": {
+        "constraint_kind": "primary-key",
+        "fields": [
+          "order_id"
+        ],
+        "sql": "PRIMARY KEY"
+      },
+      "id": "fact_65de09175b3681399405707b",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "initialize.<call:Path(__file__).with_name('schema.sql').read_text>",
+      "name": "Path(__file__).with_name('schema.sql').read_text",
+      "owner": "initialize",
+      "line": 26,
+      "end_line": 26,
+      "properties": {
+        "callee": "Path(__file__).with_name('schema.sql').read_text",
+        "expression": "Path(__file__).with_name('schema.sql').read_text(encoding='utf-8')",
+        "lexical_only": true
+      },
+      "id": "fact_6674b311e15db12782297fbf",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:parser.exit>",
+      "name": "parser.exit",
+      "owner": "main",
+      "line": 96,
+      "end_line": 96,
+      "properties": {
+        "callee": "parser.exit",
+        "expression": "parser.exit(1, 'Order not found\\n')",
+        "lexical_only": true
+      },
+      "id": "fact_6ac2efc2d3b4ff478f3f65dc",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "payments.check_f242e77485e9",
+      "name": "check_f242e77485e9",
+      "owner": "payments",
+      "line": 9,
+      "end_line": 9,
+      "properties": {
+        "constraint_kind": "check",
+        "fields": [
+          "charged"
+        ],
+        "sql": "CHECK (charged >= 0)",
+        "expression": "charged >= 0"
+      },
+      "id": "fact_6c7769b478b53c9b6bf372c0",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "main.<branch:if>",
+      "name": "if",
+      "owner": "main",
+      "line": 90,
+      "end_line": 96,
+      "properties": {
+        "branch_kind": "if",
+        "condition": "args.command == 'submit'",
+        "lexical_only": true
+      },
+      "id": "fact_6ea3473c7ab8eb68ef2cbf5a",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:commands.add_parser>",
+      "name": "commands.add_parser",
+      "owner": "main",
+      "line": 80,
+      "end_line": 80,
+      "properties": {
+        "callee": "commands.add_parser",
+        "expression": "commands.add_parser('submit', help='Submit or replay an order')",
+        "lexical_only": true
+      },
+      "id": "fact_6ef1bf619749058b9cc9a277",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:Path>",
+      "name": "Path",
+      "owner": "main",
+      "line": 77,
+      "end_line": 77,
+      "properties": {
+        "callee": "Path",
+        "expression": "Path(__file__)",
+        "lexical_only": true
+      },
+      "id": "fact_7814d37aca72f30d8c16959b",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "import",
+      "symbol": "json",
+      "name": "json",
+      "owner": "",
+      "line": 4,
+      "end_line": 4,
+      "properties": {
+        "module": "json",
+        "imported": "",
+        "alias": "",
+        "level": 0
+      },
+      "id": "fact_7aa9dec6bf431eb7dc2540f9",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:json.dumps>",
+      "name": "json.dumps",
+      "owner": "main",
+      "line": 99,
+      "end_line": 99,
+      "properties": {
+        "callee": "json.dumps",
+        "expression": "json.dumps(result, ensure_ascii=False)",
+        "lexical_only": true
+      },
+      "id": "fact_7bd42bb8a0c2d22d6733ab7a",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "<call:SystemExit>",
+      "name": "SystemExit",
+      "owner": "",
+      "line": 104,
+      "end_line": 104,
+      "properties": {
+        "callee": "SystemExit",
+        "expression": "SystemExit(main())",
+        "lexical_only": true
+      },
+      "id": "fact_7cb2b94609119d7e0980b69a",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "main.<write:submit_command>",
+      "name": "submit_command",
+      "owner": "main",
+      "line": 80,
+      "end_line": 80,
+      "properties": {
+        "target": "submit_command",
+        "value": "commands.add_parser('submit', help='Submit or replay an order')",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_7f8b012605c48ea9efedd107",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "submit.<branch:if>",
+      "name": "if",
+      "owner": "submit",
+      "line": 54,
+      "end_line": 55,
+      "properties": {
+        "branch_kind": "if",
+        "condition": "existing['total'] != order.total",
+        "lexical_only": true
+      },
+      "id": "fact_816e3ea194f5b1ea7bbd8d50",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:submit_command.add_argument>",
+      "name": "submit_command.add_argument",
+      "owner": "main",
+      "line": 83,
+      "end_line": 83,
+      "properties": {
+        "callee": "submit_command.add_argument",
+        "expression": "submit_command.add_argument('--decline', action='store_true')",
+        "lexical_only": true
+      },
+      "id": "fact_82d893d06fcd916fc753b3f4",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:connect>",
+      "name": "connect",
+      "owner": "submit",
+      "line": 50,
+      "end_line": 50,
+      "properties": {
+        "callee": "connect",
+        "expression": "connect(database)",
+        "lexical_only": true
+      },
+      "id": "fact_831702a1c1ba8c399c3ed361",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "lookup.<call:dict>",
+      "name": "dict",
+      "owner": "lookup",
+      "line": 43,
+      "end_line": 43,
+      "properties": {
+        "callee": "dict",
+        "expression": "dict(row)",
+        "lexical_only": true
+      },
+      "id": "fact_8482d80e7291a99b84400147",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:lookup>",
+      "name": "lookup",
+      "owner": "main",
+      "line": 94,
+      "end_line": 94,
+      "properties": {
+        "callee": "lookup",
+        "expression": "lookup(connection, args.order_id)",
+        "lexical_only": true
+      },
+      "id": "fact_881aa00f7dd0fae29ed76b36",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "initialize.<write:schema>",
+      "name": "schema",
+      "owner": "initialize",
+      "line": 26,
+      "end_line": 26,
+      "properties": {
+        "target": "schema",
+        "value": "Path(__file__).with_name('schema.sql').read_text(encoding='utf-8')",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_8bab878127b26574930b8e96",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:connection.execute>",
+      "name": "connection.execute",
+      "owner": "submit",
+      "line": 51,
+      "end_line": 51,
+      "properties": {
+        "callee": "connection.execute",
+        "expression": "connection.execute('BEGIN IMMEDIATE')",
+        "lexical_only": true
+      },
+      "id": "fact_8d8dc417490d2d5cb695bfea",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "orders.primary_key_4e96bde972c4",
+      "name": "primary_key_4e96bde972c4",
+      "owner": "orders",
+      "line": 2,
+      "end_line": 2,
+      "properties": {
+        "constraint_kind": "primary-key",
+        "fields": [
+          "id"
+        ],
+        "sql": "PRIMARY KEY"
+      },
+      "id": "fact_8fc979846c713f65c1d4a918",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "column",
+      "symbol": "orders.status",
+      "name": "status",
+      "owner": "orders",
+      "line": 4,
+      "end_line": 4,
+      "properties": {
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "foreign_key": false
+      },
+      "id": "fact_903bf5848434851f8428235e",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "column",
+      "symbol": "payments.charged",
+      "name": "charged",
+      "owner": "payments",
+      "line": 9,
+      "end_line": 9,
+      "properties": {
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "foreign_key": false
+      },
+      "id": "fact_927bae360737bd24c3f715b8",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "column",
+      "symbol": "orders.id",
+      "name": "id",
+      "owner": "orders",
+      "line": 2,
+      "end_line": 2,
+      "properties": {
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "foreign_key": false
+      },
+      "id": "fact_9309d3b8f1856824189c6ffe",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:submit>",
+      "name": "submit",
+      "owner": "main",
+      "line": 91,
+      "end_line": 91,
+      "properties": {
+        "callee": "submit",
+        "expression": "submit(Order(args.order_id, args.total), args.db, decline=args.decline)",
+        "lexical_only": true
+      },
+      "id": "fact_9823df1ab14c6bed39e8f5f6",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "orders.check_7aa62be04bda",
+      "name": "check_7aa62be04bda",
+      "owner": "orders",
+      "line": 4,
+      "end_line": 4,
+      "properties": {
+        "constraint_kind": "check",
+        "fields": [
+          "status"
+        ],
+        "sql": "CHECK (status IN ('pending', 'paid', 'declined'))",
+        "expression": "status IN ('pending', 'paid', 'declined')"
+      },
+      "id": "fact_9a3a0551bdedf7e16df1dffb",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:type>",
+      "name": "type",
+      "owner": "submit",
+      "line": 47,
+      "end_line": 47,
+      "properties": {
+        "callee": "type",
+        "expression": "type(order.total)",
+        "lexical_only": true
+      },
+      "id": "fact_9ad7412859e22cc6480ddfc0",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:initialize>",
+      "name": "initialize",
+      "owner": "main",
+      "line": 89,
+      "end_line": 89,
+      "properties": {
+        "callee": "initialize",
+        "expression": "initialize(args.db)",
+        "lexical_only": true
+      },
+      "id": "fact_9ae19b3e5e4bc824985f322c",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "table",
+      "symbol": "payments",
+      "name": "payments",
+      "owner": "",
+      "line": 7,
+      "end_line": 11,
+      "properties": {
+        "sql": "CREATE TABLE IF NOT EXISTS payments (order_id TEXT NOT NULL PRIMARY KEY, charged INTEGER NOT NULL CHECK (charged >= 0), FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT)"
+      },
+      "id": "fact_9b6313b43a55cd565f7015ca",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "column",
+      "symbol": "payments.order_id",
+      "name": "order_id",
+      "owner": "payments",
+      "line": 8,
+      "end_line": 8,
+      "properties": {
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "foreign_key": true
+      },
+      "id": "fact_9c799b62303f3e754533798a",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "import",
+      "symbol": "Path",
+      "name": "Path",
+      "owner": "",
+      "line": 8,
+      "end_line": 8,
+      "properties": {
+        "module": "pathlib",
+        "imported": "Path",
+        "alias": "",
+        "level": 0
+      },
+      "id": "fact_a606194e347f4e4bb4d6fc87",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "submit.<branch:conditional-expression>",
+      "name": "conditional-expression",
+      "owner": "submit",
+      "line": 63,
+      "end_line": 63,
+      "properties": {
+        "branch_kind": "conditional-expression",
+        "condition": "charged",
+        "lexical_only": true
+      },
+      "id": "fact_a62c3b98a10d62fe14881045",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "main.<write:result>",
+      "name": "result",
+      "owner": "main",
+      "line": 91,
+      "end_line": 91,
+      "properties": {
+        "target": "result",
+        "value": "submit(Order(args.order_id, args.total), args.db, decline=args.decline)",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_a9f9ad113dba62daf4fa4c08",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "initialize.<call:connect>",
+      "name": "connect",
+      "owner": "initialize",
+      "line": 27,
+      "end_line": 27,
+      "properties": {
+        "callee": "connect",
+        "expression": "connect(database)",
+        "lexical_only": true
+      },
+      "id": "fact_ac760f923e8bd2508e395224",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "lookup.<call:connection.execute('SELECT orders.id, orders.total, orders.status, payments.charged FROM orders LEFT JOIN payments ON orders.id = payments.order_id WHERE orders.id = ?', (order_id,)).fetchone>",
+      "name": "connection.execute('SELECT orders.id, orders.total, orders.status, payments.charged FROM orders LEFT JOIN payments ON orders.id = payments.order_id WHERE orders.id = ?', (order_id,)).fetchone",
+      "owner": "lookup",
+      "line": 37,
+      "end_line": 42,
+      "properties": {
+        "callee": "connection.execute('SELECT orders.id, orders.total, orders.status, payments.charged FROM orders LEFT JOIN payments ON orders.id = payments.order_id WHERE orders.id = ?', (order_id,)).fetchone",
+        "expression": "connection.execute('SELECT orders.id, orders.total, orders.status, payments.charged FROM orders LEFT JOIN payments ON orders.id = payments.order_id WHERE orders.id = ?', (order_id,)).fetchone()",
+        "lexical_only": true
+      },
+      "id": "fact_ae929b2db9cb7f12fbecc758",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "main.<write:commands>",
+      "name": "commands",
+      "owner": "main",
+      "line": 79,
+      "end_line": 79,
+      "properties": {
+        "target": "commands",
+        "value": "parser.add_subparsers(dest='command', required=True)",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_b2221c597619f8baa9c79ced",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:status_command.add_argument>",
+      "name": "status_command.add_argument",
+      "owner": "main",
+      "line": 85,
+      "end_line": 85,
+      "properties": {
+        "callee": "status_command.add_argument",
+        "expression": "status_command.add_argument('order_id')",
+        "lexical_only": true
+      },
+      "id": "fact_b5059ee9e9d2eee7d4fda0b1",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "function",
+      "symbol": "connect",
+      "name": "connect",
+      "owner": "",
+      "line": 17,
+      "end_line": 21,
+      "properties": {
+        "signature": "connect(database: Path) -> sqlite3.Connection",
+        "async": false,
+        "returns": "sqlite3.Connection",
+        "parameters": [
+          {
+            "name": "database",
+            "kind": "positional-or-keyword",
+            "annotation": "Path",
+            "default": ""
+          }
+        ],
+        "decorators": []
+      },
+      "id": "fact_b9ec1e0210afe17dc705f60e",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:closing>",
+      "name": "closing",
+      "owner": "main",
+      "line": 93,
+      "end_line": 93,
+      "properties": {
+        "callee": "closing",
+        "expression": "closing(connect(args.db))",
+        "lexical_only": true
+      },
+      "id": "fact_bbd0dff656d0cad356f13027",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "import",
+      "symbol": "sqlite3",
+      "name": "sqlite3",
+      "owner": "",
+      "line": 5,
+      "end_line": 5,
+      "properties": {
+        "module": "sqlite3",
+        "imported": "",
+        "alias": "",
+        "level": 0
+      },
+      "id": "fact_bc8e69fdcad517fde768aa86",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "lookup.<call:connection.execute>",
+      "name": "connection.execute",
+      "owner": "lookup",
+      "line": 37,
+      "end_line": 42,
+      "properties": {
+        "callee": "connection.execute",
+        "expression": "connection.execute('SELECT orders.id, orders.total, orders.status, payments.charged FROM orders LEFT JOIN payments ON orders.id = payments.order_id WHERE orders.id = ?', (order_id,))",
+        "lexical_only": true
+      },
+      "id": "fact_bd5403008d8ba3a0e1ef1ede",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "connect.<call:sqlite3.connect>",
+      "name": "sqlite3.connect",
+      "owner": "connect",
+      "line": 18,
+      "end_line": 18,
+      "properties": {
+        "callee": "sqlite3.connect",
+        "expression": "sqlite3.connect(database)",
+        "lexical_only": true
+      },
+      "id": "fact_bda54acdaa758cebd1c47718",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "payments.nullability_45b94cd4a3d4",
+      "name": "nullability_45b94cd4a3d4",
+      "owner": "payments",
+      "line": 8,
+      "end_line": 8,
+      "properties": {
+        "constraint_kind": "nullability",
+        "fields": [
+          "order_id"
+        ],
+        "sql": "NOT NULL",
+        "nullable": false
+      },
+      "id": "fact_c3e6558fb3fadf477aaa202d",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "function",
+      "symbol": "main",
+      "name": "main",
+      "owner": "",
+      "line": 74,
+      "end_line": 100,
+      "properties": {
+        "signature": "main() -> int",
+        "async": false,
+        "returns": "int",
+        "parameters": [],
+        "decorators": []
+      },
+      "id": "fact_c45f46865c6dc2ad4fdd8fdd",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "payments.nullability_782422a52af5",
+      "name": "nullability_782422a52af5",
+      "owner": "payments",
+      "line": 9,
+      "end_line": 9,
+      "properties": {
+        "constraint_kind": "nullability",
+        "fields": [
+          "charged"
+        ],
+        "sql": "NOT NULL",
+        "nullable": false
+      },
+      "id": "fact_c51f29216b8410fc8ecaa42d",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "class",
+      "symbol": "Order",
+      "name": "Order",
+      "owner": "",
+      "line": 12,
+      "end_line": 14,
+      "properties": {
+        "declaration_kind": "class",
+        "bases": [],
+        "decorators": [
+          "dataclass(frozen=True)"
+        ],
+        "keywords": []
+      },
+      "id": "fact_c581f100c06252a65ba9b0f6",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "orders.nullability_c5cd818facdf",
+      "name": "nullability_c5cd818facdf",
+      "owner": "orders",
+      "line": 2,
+      "end_line": 2,
+      "properties": {
+        "constraint_kind": "nullability",
+        "fields": [
+          "id"
+        ],
+        "sql": "NOT NULL",
+        "nullable": false
+      },
+      "id": "fact_cb1fcbc91c52db575c0e1511",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "lookup.<branch:conditional-expression>",
+      "name": "conditional-expression",
+      "owner": "lookup",
+      "line": 43,
+      "end_line": 43,
+      "properties": {
+        "branch_kind": "conditional-expression",
+        "condition": "row",
+        "lexical_only": true
+      },
+      "id": "fact_cd8056e097f5a66e2c31c42b",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "submit.<write:charged>",
+      "name": "charged",
+      "owner": "submit",
+      "line": 62,
+      "end_line": 62,
+      "properties": {
+        "target": "charged",
+        "value": "charge(order, decline=decline)",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_d2c8f648761ec0e7366a3596",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:print>",
+      "name": "print",
+      "owner": "main",
+      "line": 99,
+      "end_line": 99,
+      "properties": {
+        "callee": "print",
+        "expression": "print(json.dumps(result, ensure_ascii=False))",
+        "lexical_only": true
+      },
+      "id": "fact_d4a440a26783f4ab43919549",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:parser.exit>",
+      "name": "parser.exit",
+      "owner": "main",
+      "line": 98,
+      "end_line": 98,
+      "properties": {
+        "callee": "parser.exit",
+        "expression": "parser.exit(1, f'{error}\\n')",
+        "lexical_only": true
+      },
+      "id": "fact_d56acc6082cf85dc42a2234b",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "submit.<branch:if>",
+      "name": "if",
+      "owner": "submit",
+      "line": 47,
+      "end_line": 48,
+      "properties": {
+        "branch_kind": "if",
+        "condition": "not order.id.strip() or type(order.total) is not int or order.total <= 0",
+        "lexical_only": true
+      },
+      "id": "fact_d653c5f583a1c01a5f71b720",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:ValueError>",
+      "name": "ValueError",
+      "owner": "submit",
+      "line": 55,
+      "end_line": 55,
+      "properties": {
+        "callee": "ValueError",
+        "expression": "ValueError('The order ID already belongs to a different amount')",
+        "lexical_only": true
+      },
+      "id": "fact_d66422a13dd582f399b4c26b",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "main.<write:args>",
+      "name": "args",
+      "owner": "main",
+      "line": 86,
+      "end_line": 86,
+      "properties": {
+        "target": "args",
+        "value": "parser.parse_args()",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_d698c85feb690f2a79f357e1",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:connection.execute>",
+      "name": "connection.execute",
+      "owner": "submit",
+      "line": 58,
+      "end_line": 61,
+      "properties": {
+        "callee": "connection.execute",
+        "expression": "connection.execute(\"INSERT INTO orders (id, total, status) VALUES (?, ?, 'pending')\", (order.id, order.total))",
+        "lexical_only": true
+      },
+      "id": "fact_dc26984cd257e0f896bc2ad1",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:parser.parse_args>",
+      "name": "parser.parse_args",
+      "owner": "main",
+      "line": 86,
+      "end_line": 86,
+      "properties": {
+        "callee": "parser.parse_args",
+        "expression": "parser.parse_args()",
+        "lexical_only": true
+      },
+      "id": "fact_ddb3cbb56db765de4008a35f",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "initialize.<call:Path>",
+      "name": "Path",
+      "owner": "initialize",
+      "line": 26,
+      "end_line": 26,
+      "properties": {
+        "callee": "Path",
+        "expression": "Path(__file__)",
+        "lexical_only": true
+      },
+      "id": "fact_dec106dbd95a5c61327910e4",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:parser.add_subparsers>",
+      "name": "parser.add_subparsers",
+      "owner": "main",
+      "line": 79,
+      "end_line": 79,
+      "properties": {
+        "callee": "parser.add_subparsers",
+        "expression": "parser.add_subparsers(dest='command', required=True)",
+        "lexical_only": true
+      },
+      "id": "fact_dedbdffb7fededc6c6bf0f15",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "constraint",
+      "symbol": "orders.nullability_38dd5746e891",
+      "name": "nullability_38dd5746e891",
+      "owner": "orders",
+      "line": 3,
+      "end_line": 3,
+      "properties": {
+        "constraint_kind": "nullability",
+        "fields": [
+          "total"
+        ],
+        "sql": "NOT NULL",
+        "nullable": false
+      },
+      "id": "fact_e04148a87b9f316bbfde1a9a",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "backend": "sqlglot",
+      "ambiguous": false
+    },
+    {
+      "kind": "field",
+      "symbol": "Order.total",
+      "name": "total",
+      "owner": "Order",
+      "line": 14,
+      "end_line": 14,
+      "properties": {
+        "annotation": "int",
+        "value": "",
+        "declared": true,
+        "assignment": false,
+        "scope": "class",
+        "lexical_only": true,
+        "representative_assignment": false
+      },
+      "id": "fact_e51e0986f12e0a14a742b399",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "lookup.<write:row>",
+      "name": "row",
+      "owner": "lookup",
+      "line": 37,
+      "end_line": 42,
+      "properties": {
+        "target": "row",
+        "value": "connection.execute('SELECT orders.id, orders.total, orders.status, payments.charged FROM orders LEFT JOIN payments ON orders.id = payments.order_id WHERE orders.id = ?', (order_id,)).fetchone()",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_e7339b1f2786aeceb12390cb",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "submit.<write:status>",
+      "name": "status",
+      "owner": "submit",
+      "line": 63,
+      "end_line": 63,
+      "properties": {
+        "target": "status",
+        "value": "'paid' if charged else 'declined'",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_ea0147e52dc9aedb374d28d7",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "function",
+      "symbol": "lookup",
+      "name": "lookup",
+      "owner": "",
+      "line": 36,
+      "end_line": 43,
+      "properties": {
+        "signature": "lookup(connection: sqlite3.Connection, order_id: str) -> dict | None",
+        "async": false,
+        "returns": "dict | None",
+        "parameters": [
+          {
+            "name": "connection",
+            "kind": "positional-or-keyword",
+            "annotation": "sqlite3.Connection",
+            "default": ""
+          },
+          {
+            "name": "order_id",
+            "kind": "positional-or-keyword",
+            "annotation": "str",
+            "default": ""
+          }
+        ],
+        "decorators": []
+      },
+      "id": "fact_eb69f61ffe0f08cf48750258",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:lookup>",
+      "name": "lookup",
+      "owner": "submit",
+      "line": 52,
+      "end_line": 52,
+      "properties": {
+        "callee": "lookup",
+        "expression": "lookup(connection, order.id)",
+        "lexical_only": true
+      },
+      "id": "fact_ede65713677c2d5636140d0a",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "initialize.<call:closing>",
+      "name": "closing",
+      "owner": "initialize",
+      "line": 27,
+      "end_line": 27,
+      "properties": {
+        "callee": "closing",
+        "expression": "closing(connect(database))",
+        "lexical_only": true
+      },
+      "id": "fact_f1b7244a64baa3c9f63fb183",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "import",
+      "symbol": "dataclass",
+      "name": "dataclass",
+      "owner": "",
+      "line": 7,
+      "end_line": 7,
+      "properties": {
+        "module": "dataclasses",
+        "imported": "dataclass",
+        "alias": "",
+        "level": 0
+      },
+      "id": "fact_f2da256fa78a9fbbcb65a469",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "main.<write:status_command>",
+      "name": "status_command",
+      "owner": "main",
+      "line": 84,
+      "end_line": 84,
+      "properties": {
+        "target": "status_command",
+        "value": "commands.add_parser('status', help='Look up an order')",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_f301070dc607aa78fe7b22b3",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "main.<call:Order>",
+      "name": "Order",
+      "owner": "main",
+      "line": 91,
+      "end_line": 91,
+      "properties": {
+        "callee": "Order",
+        "expression": "Order(args.order_id, args.total)",
+        "lexical_only": true
+      },
+      "id": "fact_f406cdddbc435784e14262f6",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "main.<branch:try>",
+      "name": "try",
+      "owner": "main",
+      "line": 88,
+      "end_line": 98,
+      "properties": {
+        "branch_kind": "try",
+        "condition": "",
+        "lexical_only": true
+      },
+      "id": "fact_f45bb5027a0485a2a329b809",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "function",
+      "symbol": "initialize",
+      "name": "initialize",
+      "owner": "",
+      "line": 24,
+      "end_line": 28,
+      "properties": {
+        "signature": "initialize(database: Path) -> None",
+        "async": false,
+        "returns": "None",
+        "parameters": [
+          {
+            "name": "database",
+            "kind": "positional-or-keyword",
+            "annotation": "Path",
+            "default": ""
+          }
+        ],
+        "decorators": []
+      },
+      "id": "fact_f4e11f526c3b996af9c02897",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "branch",
+      "symbol": "submit.<branch:if>",
+      "name": "if",
+      "owner": "submit",
+      "line": 53,
+      "end_line": 56,
+      "properties": {
+        "branch_kind": "if",
+        "condition": "existing is not None",
+        "lexical_only": true
+      },
+      "id": "fact_f570d1fbc91db18630b42e06",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "connect.<write:connection.row_factory>",
+      "name": "connection.row_factory",
+      "owner": "connect",
+      "line": 19,
+      "end_line": 19,
+      "properties": {
+        "target": "connection.row_factory",
+        "value": "sqlite3.Row",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_f5a4ff59b6df54d69c59dd01",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "state-write",
+      "symbol": "main.<write:result>",
+      "name": "result",
+      "owner": "main",
+      "line": 94,
+      "end_line": 94,
+      "properties": {
+        "target": "result",
+        "value": "lookup(connection, args.order_id)",
+        "annotation": "",
+        "operation": "assign",
+        "lexical_only": true
+      },
+      "id": "fact_f8254d1bd328be89268e1e69",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "initialize.<call:connection.executescript>",
+      "name": "connection.executescript",
+      "owner": "initialize",
+      "line": 28,
+      "end_line": 28,
+      "properties": {
+        "callee": "connection.executescript",
+        "expression": "connection.executescript(schema)",
+        "lexical_only": true
+      },
+      "id": "fact_f8ab43d7d1b808ee3e762f5d",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    },
+    {
+      "kind": "call",
+      "symbol": "submit.<call:connection.execute>",
+      "name": "connection.execute",
+      "owner": "submit",
+      "line": 64,
+      "end_line": 67,
+      "properties": {
+        "callee": "connection.execute",
+        "expression": "connection.execute('INSERT INTO payments (order_id, charged) VALUES (?, ?)', (order.id, charged))",
+        "lexical_only": true
+      },
+      "id": "fact_fea233730f59500f67844019",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "backend": "python-ast",
+      "ambiguous": false
+    }
+  ],
+  "diagnostics": []
+}
