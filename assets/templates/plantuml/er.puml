@@ -1,0 +1,7 @@
+' Data model diagram: register full data_model details, alias_map and relation_refs first.
+' D_* projects PK/FK/key fields; R_* projects cardinality and clickable relation labels.
+@startuml
+D_orders()
+D_customers()
+R_orders_customer()
+@enduml

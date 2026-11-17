@@ -1,0 +1,39 @@
+' Adapt aliases and local semantics to the selected register.
+@startuml
+actor "$N_caller" as caller
+participant "$N_http" as http
+participant "$N_job" as job
+participant "$N_search" as search
+participant "$N_store" as store
+caller -> http : POST /search · payload
+http -> job : await job(**payload)
+activate job
+job -> search : fresh step(context)
+activate search
+alt vector_weight in (0, 1)
+  par vector branch
+    search -> store : vector_search(query, filters)
+    store --> search : vector candidates
+  else keyword branch
+    search -> store : keyword_search(query, filters)
+    store --> search : keyword candidates
+  end
+  search -> search : RRF if both lists non-empty
+else single branch enabled
+  search -> store : vector OR keyword search
+  store --> search : ranked candidates
+end
+opt tool_context_id supplied
+  search -> search : expire seen IDs / deduplicate
+end
+alt Step completes
+  search --> job : Response / metadata
+else unhandled Step exception
+  search --> job : raises exception
+  job -> job : success=False / describe error
+end
+deactivate search
+job --> http : Response
+deactivate job
+http --> caller : JSON response
+@enduml

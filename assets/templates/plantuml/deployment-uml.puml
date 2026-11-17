@@ -1,0 +1,24 @@
+' Adapt aliases and deployment facts to the selected register; do not infer placement.
+@startuml
+rectangle "$N_caller" as caller <<external>>
+package "$N_system_reme" as system_reme {
+ node "Docker runtime image / Python 3.11" as image {
+  node "tini / uid=1000" as init {
+   node "$N_process" as process <<process>> {
+    component "$N_runtime\n$T_runtime" as runtime
+    artifact "reme_studio static assets" as static_assets
+   }
+  }
+ }
+ folder "/data workspace" as volume {
+  database "$N_workspace\nDurable source of truth" as workspace
+  database "$N_derived\nRebuildable indexes" as derived
+ }
+}
+R_caller_runtime()
+R_runtime_files()
+R_runtime_indexes()
+runtime --> static_assets : serve SPA
+note bottom of volume : REME_WORKSPACE_DIR=/data
+note right of process : Port 2333 / 0.0.0.0\nInstance count unknown
+@enduml

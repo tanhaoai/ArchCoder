@@ -1,0 +1,6 @@
+@startuml
+
+Person(caller, $N_caller, $D_caller)
+System(system, $N_system, $D_system)
+Rel(caller, system, "Requests account information from")
+@enduml

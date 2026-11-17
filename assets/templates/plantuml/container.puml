@@ -1,0 +1,13 @@
+' Adapt aliases and local semantics to the selected register.
+@startuml
+
+System_Ext(caller, $N_caller, $D_caller)
+System_Boundary(system, $N_system) {
+ Container(runtime, $N_runtime, $T_runtime, $D_runtime)
+ ContainerDb(workspace, $N_workspace, $T_workspace, $D_workspace, $tags="storage")
+ ContainerDb(derived, $N_derived, $T_derived, $D_derived, $tags="storage")
+}
+R_caller_runtime()
+R_runtime_files()
+R_runtime_indexes()
+@enduml

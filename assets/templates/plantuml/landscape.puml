@@ -1,0 +1,10 @@
+' Register the systems and people in the selected organizational scope.
+@startuml
+Person(caller, $N_caller, $D_caller)
+Enterprise_Boundary(organization, "Organization") {
+ System(system, $N_system, $D_system)
+ System(peer, $N_peer, $D_peer)
+}
+Rel(caller, system, "Requests account information from")
+Rel(system, peer, "Retrieves account data from")
+@enduml

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ArchCoder"
+  short_description: "从需求设计目标架构，从代码提取现状，在图内核查实现差异"
+  default_prompt: "Use $archcoder to model the target architecture or inspect this repository, keeping diagram references and code evidence traceable."

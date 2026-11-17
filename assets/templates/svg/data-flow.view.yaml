@@ -1,0 +1,30 @@
+schema_version: '1.0'
+kind: data-flow
+level: 1
+nodes:
+- id: caller
+  entity: caller
+  type: external
+- id: search
+  entity: search
+  type: process
+- id: derived
+  entity: derived
+  type: store
+flows:
+- id: query
+  from: caller
+  to: search
+  data: query + filters
+- id: lookup
+  from: search
+  to: derived
+  data: normalized lookup
+- id: candidates
+  from: derived
+  to: search
+  data: ranked FileChunk lists
+- id: answer
+  from: search
+  to: caller
+  data: deduplicated answer + metadata

@@ -1,0 +1,21 @@
+' Adapt aliases and local semantics to the selected register.
+@startuml
+
+package "$N_runtime\n[Container: $T_runtime]" as runtime {
+  component "$N_app\n[Component: $T_app]\n$D_app" as app <<orchestrator>>
+  component "$N_http\n[Component: $T_http]\n$D_http" as http
+  component "$N_job\n[Component: $T_job]\n$D_job" as job
+  component "$N_search\n[Component: $T_search]\n$D_search" as search
+  component "$N_store\n[Component: $T_store]\n$D_store" as store <<storage>>
+}
+interface "JSON / SSE / MCP" as api
+http - api
+R_app_http()
+R_app_job()
+R_job_search()
+R_search_store()
+note bottom of job
+Fresh Steps per invocation
+RuntimeContext is request scoped
+end note
+@enduml

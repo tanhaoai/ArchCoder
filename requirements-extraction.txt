@@ -1,0 +1,2 @@
+# Optional parser dependencies; core extraction reports unavailable backends.
+sqlglot==30.27.0

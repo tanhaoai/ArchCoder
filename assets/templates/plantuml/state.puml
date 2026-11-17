@@ -1,0 +1,18 @@
+' Adapt aliases and local semantics to the selected register.
+@startuml
+caption $N_base
+state "Stopped / _is_started=False" as stopped
+state "Starting" as starting
+state "Running / _is_started=True" as running
+state "Rollback" as rollback
+state "Closing" as closing
+[*] --> stopped
+stopped --> starting : start() [lock acquired]
+starting --> running : bindings + owned starts + _start succeed
+starting --> rollback : BaseException / cancellation
+rollback --> stopped : _close + reverse owned.close / re-raise
+running --> running : start() / return
+running --> closing : close() [lock acquired]
+closing --> stopped : finally clear started / propagate first error
+stopped --> stopped : close() / return
+@enduml

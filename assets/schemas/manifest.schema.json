@@ -1,0 +1,1160 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "coverage",
+    "views",
+    "view_plan",
+    "home",
+    "entry_entity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "component",
+        "sequence",
+        "state",
+        "data-flow",
+        "container",
+        "deployment",
+        "er",
+        "activity",
+        "class",
+        "context"
+      ],
+      "properties": {
+        "component": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sequence": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "state": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "data-flow": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "container": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "deployment": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "er": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "activity": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "class": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "context": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "landscape": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dynamic": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "generated",
+                "not-applicable",
+                "insufficient-evidence",
+                "assumption-based",
+                "failed"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "mode",
+          "scope",
+          "source",
+          "theme",
+          "entity_refs",
+          "relation_refs",
+          "evidence_refs",
+          "requirement_refs",
+          "alias_map",
+          "notation",
+          "constructs",
+          "visual_strategy"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "kind": {
+            "enum": [
+              "component",
+              "sequence",
+              "state",
+              "data-flow",
+              "container",
+              "deployment",
+              "er",
+              "activity",
+              "class",
+              "context",
+              "landscape",
+              "dynamic"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "as-is",
+              "to-be"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^sources/"
+          },
+          "theme": {
+            "enum": [
+              "editorial-light",
+              "technical-dark"
+            ]
+          },
+          "entity_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "uniqueItems": true
+          },
+          "relation_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "uniqueItems": true
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "uniqueItems": true
+          },
+          "requirement_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "uniqueItems": true
+          },
+          "alias_map": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          },
+          "local_aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "uniqueItems": true
+          },
+          "notation": {
+            "type": "string"
+          },
+          "constructs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "generated",
+              "not-applicable",
+              "insufficient-evidence",
+              "assumption-based",
+              "failed"
+            ]
+          },
+          "visual_strategy": {
+            "enum": [
+              "presentation",
+              "notation-enhanced",
+              "strict-semantic"
+            ]
+          },
+          "parent_view": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "description_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "layout_source": {
+            "type": "string",
+            "pattern": "^sources/"
+          },
+          "focus_entity": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "navigation_level": {
+            "enum": [
+              "container",
+              "component",
+              "code"
+            ]
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "kind": {
+                  "enum": [
+                    "message",
+                    "branch",
+                    "state",
+                    "transition",
+                    "field",
+                    "activity",
+                    "flow",
+                    "note"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "requirement_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "decision_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "assumption_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "alias": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "code_members": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^fact_[a-f0-9]{24}$"
+              }
+            }
+          },
+          "code_elements": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^fact_[a-f0-9]{24}$"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "view_plan": {
+      "type": "object",
+      "required": [
+        "component",
+        "sequence",
+        "state",
+        "data-flow",
+        "container",
+        "deployment",
+        "er",
+        "activity",
+        "class",
+        "context"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "sequence": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "state": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "data-flow": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "container": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "deployment": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "er": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "activity": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "class": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "context": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "landscape": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "dynamic": {
+          "type": "object",
+          "required": [
+            "views",
+            "questions",
+            "rationale",
+            "split_axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "split_axes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "responsibility",
+                  "scenario",
+                  "lifecycle",
+                  "data-domain",
+                  "trust-domain",
+                  "environment",
+                  "abstraction",
+                  "complexity"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "home": {
+      "type": "string"
+    },
+    "entry_entity": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

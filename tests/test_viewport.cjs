@@ -1,0 +1,24 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync(__dirname+'/../assets/templates/html/navigation.js','utf8');
+const events={},shapes=[{},{}];let resize;
+const svg=shapes.map(attrs=>({getAttribute:()=> '0 0 1000 500',setAttribute:(k,v)=>attrs[k]=v}));
+const canvas={clientWidth:1000,clientHeight:500,querySelectorAll:()=>svg,append(){},setPointerCapture(){},hasPointerCapture:()=>false,classList:{add(){},remove(){}},addEventListener:(k,v)=>events[k]=v,getBoundingClientRect:()=>({left:0,top:0,width:1000,height:500})};
+const stub=()=>({setAttribute(){}}),zoom={};
+const ctx=vm.createContext({document:{querySelector:()=>canvas,createElement:stub},el:stub,$:()=>zoom,ResizeObserver:class{constructor(f){resize=f;}observe(){}}});
+vm.runInContext(source.slice(source.indexOf(' // Shared viewBox'),source.indexOf(' function theme(')),ctx);resize();
+const box=()=>shapes[0].viewBox.split(' ').map(Number);
+const initial=box();assert.equal(initial[2],1080);
+vm.runInContext('zoomViewport(2,.25,.5)',ctx);const z=box();assert.equal(z[2],540);assert.equal(z[0]+z[2]*.25,initial[0]+initial[2]*.25);
+assert.equal(shapes[0].viewBox,shapes[1].viewBox);
+const target={closest:()=>null},event={button:0,isPrimary:true,pointerId:1,clientX:100,clientY:100,target};
+events.pointerdown(event);events.pointermove({...event,clientX:200});assert.equal(box()[0],z[0]-54);events.pointerup(event);
+let prevented=false;events.click({preventDefault(){prevented=true;},stopImmediatePropagation(){}});assert.ok(prevented,'drag suppresses activation');
+prevented=false;events.pointerdown(event);events.pointerup(event);events.click({preventDefault(){prevented=true;},stopImmediatePropagation(){}});assert.equal(prevented,false,'ordinary click preserved');
+vm.runInContext('zoomViewport(1e6)',ctx);assert.equal(box()[2],1080/8);vm.runInContext('fitViewport()',ctx);assert.deepEqual(box(),initial);
+console.log('PASS: fit, anchored zoom, shared themes, drag, click suppression and zoom bounds');
+// A presentation sheet's empty margins must not shrink native diagrams on phones.
+const nativeContext=vm.createContext({document:{querySelector:()=>({...canvas,querySelectorAll:()=>nativeSvg}),createElement:stub},el:stub,$:()=>zoom,ResizeObserver:class{constructor(f){resize=f;}observe(){}}});
+const nativeSvg=shapes.map(attrs=>({getAttribute:()=> '0 0 1000 500',setAttribute:(k,v)=>attrs[k]=v,querySelectorAll:()=>[{getBBox:()=>({x:10,y:20,width:200,height:300}),transform:{baseVal:{consolidate:()=>null}}}],createSVGPoint:()=>({x:0,y:0})}));
+vm.runInContext(source.slice(source.indexOf(' // Shared viewBox'),source.indexOf(' function theme(')),nativeContext);resize();
+const nativeBox=box();assert.equal(nativeBox[0]+nativeBox[2]/2,110);assert.equal(nativeBox[1]+nativeBox[3]/2,170);assert.ok(nativeBox[2]<1000,'Fit the actual native content instead of sheet margins');
+console.log('PASS: native content fit preserves center and excludes sheet margins');

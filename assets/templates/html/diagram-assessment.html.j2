@@ -1,0 +1,14 @@
+{% if analysis.diagram_assessments %}
+<details class="ac-diagram-assessment">
+  <summary>图类型评估 · C4 四层与时序图必需</summary>
+  <div class="ac-assessment-table"><table>
+    <thead><tr><th>类型</th><th>评估结果</th><th>依据与说明</th><th>对应图</th></tr></thead>
+    <tbody>{% for row in analysis.diagram_assessments %}<tr>
+      <td>{{ row.label }}{% if row.mandatory %}<small>必需</small>{% endif %}</td>
+      <td>{{ row.decision_label }}</td><td><strong>{{ row.question }}</strong><p>{{ row.rationale }}</p></td>
+      <td>{% for vid in row.view_refs %}{% if vid in payload.views %}<a href="{{ prefix }}{{ 'index.html' if vid == payload.home else 'views/' ~ vid ~ '.html' }}">{{ payload.views[vid].title }}</a>{% endif %}{% endfor %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% if analysis.code_review %}<p>安全相关代码评估：{{ {'identified':'已识别相关代码','not-identified':'本次检查范围未识别需专项展示的代码','unassessed':'尚未分析'}[analysis.code_review.security_status] }} · {{ analysis.code_review.rationale }}</p>{% endif %}
+</details>
+{% endif %}

@@ -1,0 +1,13 @@
+/* Shared source reader: a separate, sticky gutter; code retains its whitespace. */
+.ac-source{--source-gutter:color-mix(in srgb,var(--muted,#718096) 10%,var(--bg,#f8fafc));border:1px solid var(--line,#dbe4ef);border-radius:6px;overflow:auto;max-height:300px;margin:10px 0;background:var(--bg,#f8fafc);font:12px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4;text-align:left;min-width:0;overscroll-behavior:contain}
+.ac-source-table{display:table;min-width:100%;width:max-content;border-collapse:separate;border-spacing:0}
+.ac-source-row{display:table-row;scroll-margin-top:100px}
+.ac-source-number{display:table-cell;position:sticky;left:0;z-index:1;width:5.5em;min-width:5.5em;padding:0 12px;text-align:right;vertical-align:top;color:var(--muted,#718096);background:var(--source-gutter);border-right:1px solid var(--line,#dbe4ef);user-select:none;text-decoration:none;font:inherit}
+.ac-source-text{display:table-cell;padding:0 14px;vertical-align:top;white-space:pre;overflow-wrap:normal;word-break:normal;font:inherit;color:inherit;min-height:1.75em}
+.ac-source-row:first-child>*{padding-top:8px}.ac-source-row:last-child>*{padding-bottom:8px}
+.ac-source-row:target .ac-source-text{background:var(--active,#fff2c6)}
+.ac-source-row:target .ac-source-number{color:var(--accent,#087b96);font-weight:700}
+.ac-source-tools{display:flex;gap:8px;justify-content:flex-end;margin:8px 0 4px}
+.ac-source.is-wrapped .ac-source-table,.wrapped .ac-source-table{table-layout:fixed;width:100%;min-width:0}
+.ac-source.is-wrapped .ac-source-text,.wrapped .ac-source-text{white-space:pre-wrap;overflow-wrap:anywhere}
+body>.ac-source{max-height:none;border:0;border-radius:0;margin:0;padding-bottom:30px;font-size:13px}

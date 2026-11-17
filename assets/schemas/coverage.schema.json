@@ -1,0 +1,486 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "claim",
+    "scope",
+    "areas",
+    "discovery",
+    "obligations",
+    "diagram_assessments",
+    "code_review"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "claim": {
+      "enum": [
+        "partial",
+        "complete"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "paths",
+          "obligation_refs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "obligation_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "discovery": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "path",
+          "kind",
+          "obligation_refs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "application",
+              "entrypoint",
+              "store",
+              "contract",
+              "environment",
+              "extension"
+            ]
+          },
+          "obligation_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "persistence": {
+            "enum": [
+              "persistent",
+              "transient",
+              "unknown"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "capability",
+          "owner",
+          "core",
+          "status",
+          "code_detail",
+          "diagram_needs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code_detail": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "core": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "covered",
+              "partial",
+              "unassessed",
+              "unknown",
+              "excluded-with-reason"
+            ]
+          },
+          "entrypoints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "state_owners": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "failure_paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "view_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "diagram_needs": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "component",
+                "sequence",
+                "state",
+                "data-flow",
+                "container",
+                "deployment",
+                "er",
+                "activity",
+                "class",
+                "context",
+                "landscape",
+                "dynamic"
+              ]
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "diagram_assessments": {
+      "type": "object",
+      "required": [
+        "component",
+        "sequence",
+        "state",
+        "data-flow",
+        "container",
+        "deployment",
+        "er",
+        "activity",
+        "class",
+        "context",
+        "landscape",
+        "dynamic"
+      ],
+      "properties": {
+        "component": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "sequence": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "state": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "data-flow": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "container": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "deployment": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "er": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "activity": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "class": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "context": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "landscape": {
+          "$ref": "#/$defs/diagramAssessment"
+        },
+        "dynamic": {
+          "$ref": "#/$defs/diagramAssessment"
+        }
+      },
+      "additionalProperties": false
+    },
+    "code_review": {
+      "type": "object",
+      "required": [
+        "security_status",
+        "rationale",
+        "evidence_refs",
+        "security_obligation_refs",
+        "targets"
+      ],
+      "properties": {
+        "security_status": {
+          "enum": [
+            "identified",
+            "not-identified",
+            "unassessed"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "security_obligation_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ref",
+              "symbol",
+              "role",
+              "rationale",
+              "evidence_refs",
+              "view_refs",
+              "obligation_refs"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "core-logic",
+                  "security-risk"
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "view_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "obligation_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "diagramAssessment": {
+      "type": "object",
+      "required": [
+        "decision",
+        "question",
+        "rationale",
+        "evidence_refs",
+        "obligation_refs",
+        "view_refs"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "required",
+            "covered-by-other",
+            "not-applicable",
+            "unassessed",
+            "insufficient-evidence"
+          ]
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "obligation_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "view_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

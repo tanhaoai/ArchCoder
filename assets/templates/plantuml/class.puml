@@ -1,0 +1,35 @@
+' Adapt aliases and local semantics to the selected register.
+@startuml
+
+abstract class "$N_base" as base {
+ - _is_started : bool
+ + start()
+ + close()
+}
+class "$N_job" as job {
+ + step_specs
+ + _build_steps()
+ + __call__()
+}
+abstract class "$N_step" as step {
+ + context
+ + __call__(context)
+}
+class "$N_search" as search {
+ + _rrf_merge()
+ + _dedupe_tool_context()
+}
+class "$N_context" as context {
+ + data : dict
+ + response : Response
+ + stop_event
+}
+base <|-- job
+step <|-- search
+job ..> step : builds per invocation
+step --> "1" context : current request
+note bottom of context
+Context is not durable storage
+or cross-process shared state
+end note
+@enduml

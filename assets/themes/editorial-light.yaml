@@ -1,0 +1,17 @@
+theme: editorial-light
+version: '3.1'
+canvas: '#F8FAFD'
+surface: '#FFFFFF'
+text: '#182B43'
+muted_text: '#526780'
+border: '#A8B8CC'
+edge: '#69829D'
+accent: '#167A9A'
+security: '#BE4C66'
+font: Heiti SC
+mono_font: Menlo
+focus_surface: '#E5F3F8'
+zone_surface: '#EFF4FA'
+storage_surface: '#F0EBFC'
+storage_border: '#8A6BC0'
+external_surface: '#F0F3F7'

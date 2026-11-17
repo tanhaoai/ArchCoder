@@ -1,0 +1,14 @@
+' One scenario, explicit participant types and ordered messages.
+@startuml
+rectangle "$N_caller\n[Person]\n$D_caller" as caller
+rectangle "$N_api\n[Container: $T_api]\n$D_api" as api
+rectangle "$N_store\n[Container: $T_store]\n$D_store" as store
+caller --> api : 1. Submits a search request
+api --> store : 2. Reads matching records
+store --> api : 3. Returns matching records
+api --> caller : 4. Returns ranked results
+legend bottom
+Numbers indicate interaction order.
+Labels identify requests and responses.
+endlegend
+@enduml

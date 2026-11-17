@@ -1,0 +1,8 @@
+#!/bin/sh
+# Optional macOS/Linux convenience wrapper. Agents use Python + run.py on all hosts.
+set -eu
+ARCHCODER_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -x "$ARCHCODER_DIR/.venv/bin/python" ]; then
+  exec "$ARCHCODER_DIR/.venv/bin/python" "$ARCHCODER_DIR/run.py" "$@"
+fi
+exec python3 "$ARCHCODER_DIR/run.py" "$@"

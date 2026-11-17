@@ -1,0 +1,16 @@
+@startuml
+' One named environment; replace local host labels with evidenced infrastructure.
+System_Ext(caller, $N_caller, $D_caller)
+Deployment_Node(environment, "Development", "Environment") {
+ Deployment_Node(process, $N_process, $T_process, $D_process) {
+  Container(runtime, $N_runtime, $T_runtime, $D_runtime)
+ }
+ Deployment_Node(volume, "Local storage host", "Filesystem") {
+  ContainerDb(workspace, $N_workspace, $T_workspace, $D_workspace)
+  ContainerDb(derived, $N_derived, $T_derived, $D_derived)
+ }
+}
+R_caller_runtime()
+R_runtime_files()
+R_runtime_indexes()
+@enduml

@@ -1,0 +1,47 @@
+{
+  "c4": [
+    {
+      "file": "C4.puml",
+      "url": "https://github.com/plantuml-stdlib/C4-PlantUML/blob/master/C4.puml",
+      "upstream_git_blob": "6bbddbda8300aad14b8ff7a51919a08cae686c5b",
+      "modification": "none"
+    },
+    {
+      "file": "C4_Context.puml",
+      "url": "https://github.com/plantuml-stdlib/C4-PlantUML/blob/master/C4_Context.puml",
+      "upstream_git_blob": "4c4407e00d0587bf89154c52c18098825d4b23cb",
+      "modification": "Remote fallback include rewritten to relative local include"
+    },
+    {
+      "file": "C4_Container.puml",
+      "url": "https://github.com/plantuml-stdlib/C4-PlantUML/blob/master/C4_Container.puml",
+      "upstream_git_blob": "2977fdb1ae084e8e40a5ecf1dd6e88336ccd48ce",
+      "modification": "Remote fallback include rewritten to relative local include"
+    },
+    {
+      "file": "LICENSE",
+      "url": "https://github.com/plantuml-stdlib/C4-PlantUML/blob/master/LICENSE",
+      "upstream_git_blob": "c04065aae41989e8926e0c9d6c1a09e6e1ba7ec6",
+      "modification": "none"
+    },
+    {
+      "file": "C4_Component.puml",
+      "url": "https://github.com/plantuml-stdlib/C4-PlantUML/blob/master/C4_Component.puml",
+      "upstream_git_blob": "7bf119f9e6b992024d303ace06a327ca7ef90641",
+      "modification": "Remote fallback include rewritten to relative local include"
+    },
+    {
+      "file": "C4_Deployment.puml",
+      "url": "https://github.com/plantuml-stdlib/C4-PlantUML/blob/master/C4_Deployment.puml",
+      "upstream_git_blob": "80ab39e9adee4f1bd9b29b06fd0800c6eae2ddbf",
+      "modification": "Remote fallback include rewritten to relative local include"
+    }
+  ],
+  "plantuml": {
+    "version": "1.2025.2",
+    "source": "https://github.com/plantuml/plantuml/tree/v1.2025.2",
+    "source_archive": "https://github.com/plantuml/plantuml/archive/refs/tags/v1.2025.2.tar.gz",
+    "binary_origin": "Existing local installation; verified -version, SHA256 in toolchain.lock.json",
+    "license": "GPL-3.0-or-later; see plantuml/LICENSE.txt"
+  }
+}

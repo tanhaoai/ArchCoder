@@ -1,0 +1,21 @@
+@startuml
+start
+partition "$N_search" {
+ if (both branches enabled?) then (yes)
+  fork
+   :await vector_search;
+  fork again
+   :await keyword_search;
+  end fork
+ else (one branch)
+  :await selected search branch;
+ endif
+ if (both result lists non-empty?) then (yes)
+  :RRF merge;
+ else (no)
+  :Use available list or empty result;
+ endif
+ :Apply min_score;
+}
+stop
+@enduml

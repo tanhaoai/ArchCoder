@@ -1,0 +1,17 @@
+theme: technical-dark
+version: '3.1'
+canvas: '#0B1424'
+surface: '#142238'
+text: '#EDF4FC'
+muted_text: '#B0C2D8'
+border: '#4B617F'
+edge: '#8DA6C4'
+accent: '#55D3E6'
+security: '#FB8EAD'
+font: Heiti SC
+mono_font: Menlo
+focus_surface: '#113648'
+zone_surface: '#101E32'
+storage_surface: '#2B2548'
+storage_border: '#B49AEF'
+external_surface: '#1B293C'
