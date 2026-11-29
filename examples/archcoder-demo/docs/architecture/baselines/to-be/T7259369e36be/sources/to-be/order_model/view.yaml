@@ -1,0 +1,37 @@
+id: order_model
+kind: class
+mode: to-be
+scope: orders
+source: sources/to-be/order_model/content.puml
+layout_source: sources/to-be/order_model/layout.yaml
+description: 订单金额与提交及消费端的代码契约。
+theme: editorial-light
+entity_refs:
+- order
+- submission
+relation_refs: []
+evidence_refs:
+- ev_requirements
+- ev_money_req
+requirement_refs:
+- req_async
+- req_unique
+- req_money
+alias_map:
+  order: order
+  submission: submission
+local_aliases: []
+notation: UML
+constructs: []
+visual_strategy: strict-semantic
+elements:
+- id: total
+  kind: field
+  label: 'total : int'
+  requirement_refs:
+  - req_money
+  evidence_refs:
+  - ev_money_req
+parent_view: components
+focus_entity: submission
+parent_entity: submission

@@ -17,6 +17,20 @@ entities:
   - ev_submit
   requirement_refs:
   - req_async
+- id: system
+  name: 订单系统
+  kind: system
+  responsibility: 接收订单、处理扣款并保存可查询的订单结果
+  evidence_status: confirmed
+  evidence_refs:
+  - ev_submit
+  - ev_fact_0c18c6debaafbde6eca3b7df
+  - ev_cli
+  requirement_refs:
+  - req_async
+  - req_unique
+  - req_status
+  - req_conflict
 - id: orders
   name: 订单应用
   kind: container
@@ -33,6 +47,7 @@ entities:
   - req_conflict
   fact_refs:
   - fact_0c18c6debaafbde6eca3b7df
+  parent: system
 - id: payment
   name: 扣款处理
   kind: component
@@ -87,6 +102,7 @@ entities:
     members:
     - fact_21b6922afa60cbc51da6b429
     - fact_e51e0986f12e0a14a742b399
+  parent: submission
 - id: order_db
   name: 订单数据库
   kind: store
@@ -119,6 +135,7 @@ entities:
   - req_money
   - req_status
   - req_conflict
+  parent: system
 - id: order_rows
   name: orders
   kind: record
@@ -178,6 +195,7 @@ entities:
       source_fact: fact_e04148a87b9f316bbfde1a9a
     completeness: complete
     gaps: []
+  parent: order_db
 - id: payment_rows
   name: payments
   kind: record
@@ -227,7 +245,34 @@ entities:
       source_fact: fact_c51f29216b8410fc8ecaa42d
     completeness: complete
     gaps: []
+  parent: order_db
+- id: charge_impl
+  name: charge
+  kind: function
+  responsibility: 同步返回模拟扣款金额
+  evidence_status: confirmed
+  evidence_refs:
+  - ev_submit
+  - ev_fact_1cdf565d6e3f654c88de2f96
+  - ev_charge
+  requirement_refs:
+  - req_async
+  parent: payment
+  fact_refs:
+  - fact_1cdf565d6e3f654c88de2f96
+  code_model:
+    declaration: fact_1cdf565d6e3f654c88de2f96
+    members: []
 relations:
+- id: use_system
+  from: caller
+  to: system
+  kind: uses
+  label: 提交订单
+  evidence_refs:
+  - ev_submit
+  requirement_refs:
+  - req_async
 - id: submit
   from: caller
   to: orders

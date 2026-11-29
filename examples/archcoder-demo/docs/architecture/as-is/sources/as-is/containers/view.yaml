@@ -4,13 +4,13 @@ mode: as-is
 scope: orders
 source: sources/as-is/containers/content.puml
 layout_source: sources/as-is/containers/layout.yaml
-description_name: 订单应用边界
 description: Python 命令行应用与 SQLite 持久化边界。
 theme: editorial-light
 entity_refs:
 - caller
 - orders
 - order_db
+- system
 relation_refs:
 - submit
 - order_persistence
@@ -26,10 +26,12 @@ alias_map:
   caller: caller
   orders: orders
   order_db: order_db
-local_aliases:
-- system_scope
+  system: system
+local_aliases: []
 notation: C4 Container
 constructs: []
 visual_strategy: presentation
 elements: []
 parent_view: overview
+parent_entity: system
+focus_entity: system

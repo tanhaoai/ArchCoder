@@ -1,15 +1,19 @@
 schema_version: '3.1'
 toolchain: 01eff8048b3e4a089b9c9c58e4069ee02b07988299be81bb19220f518b2b7920
 presentation:
-  assets/templates/html/code.html.j2: 2cb3d67e0fe1b0a167fd9bb307f7a54aaa462e3a50539b7b960d7b3dc5de1ba4
+  assets/templates/html/code.html.j2: a8264be58f240314433e23aa963243be287b3ba399538fdbdd84b939884fa012
+  assets/templates/html/dependency-interfaces.html.j2: 1e8f4e8501254390f15397bc68af4d273943a182b89981b8b1063925bc79dfe5
   assets/templates/html/diagram-assessment.html.j2: 1138eddb78f9773e01e8bbd5c372cb43a4b81beeb5f4c55ce25f7042f58c02bd
-  assets/templates/html/diagram.html.j2: 2e6a443f6a14b74634154075ab02cc5f459c2bd6c8da0f66a02761fb4fe06320
-  assets/templates/html/interactive.html.j2: 5c67abb3a5d9143757f7ebeb100990dee19c57dc471295a2a2992fbd0c87b88d
-  assets/templates/html/navigation.css: d7230dc238cbd18fab391db74df3862855e46f5528c32580e76e6be58ee240fb
-  assets/templates/html/navigation.js: 09009eeab7e07eccd8132f79690247155bd31ad967c184e19e8c06922c110267
-  assets/templates/html/review.css: f0401805c412b4c05968775a15607a414deab4d589475e78d0bec44a41902834
-  assets/templates/html/review.js: 84b4f6b7f8803f4b6b1c6ab3787a20a8a1260259de2a3858a1f2dd53acf2a0a3
-  assets/templates/html/source-code.css: fda692389ebfd6115d6628c08a53715a82e68a2aa6c5f8dc24a789dea5812451
+  assets/templates/html/diagram.html.j2: 9c4f9980de8583d0eccc440327439bf71c53d6c7342ffcd637b92a41d9e8900f
+  assets/templates/html/interactive.html.j2: cdb73137b5ea151e40ef3334aaff3609d406f42325d486d415f11fea7e29b592
+  assets/templates/html/langgraph-details.html.j2: c55449ddc7065b8c80142f60701679326c7371660a6e43213e354bbd1f417acd
+  assets/templates/html/navigation.css: 461f08b04cc4be78b19d368de19834e5d1b45216c41ed15cb80abd402dcbdeb3
+  assets/templates/html/navigation.js: f7f1f2673ce9e27365c6947633957badb6340236161d60476fe2b5e3be466de5
+  assets/templates/html/project-mark.html.j2: 851f9813ebaac75830c716a9c5b00235fe6f96b5bb8d8910f747257367a76b18
+  assets/templates/html/retired.html.j2: 589f1c7752106f70efc8183aaf5cc699f12a0fb1f183cfe1bb5ee42a71e84fda
+  assets/templates/html/review.css: 83f80cc25b738d553f152a4c000637508baa3fef7f3c74c2fa29f84a77586a48
+  assets/templates/html/review.js: 477d4f79f9a6e71f506ff058222258c44d23e002ec9ebd1349fba1faa76e5b48
+  assets/templates/html/source-code.css: d0522efb66963c650646acc768904cc70afe48d21885c86ac5aa870090a05212
   assets/templates/html/source-code.js: d4245e465c5505fb2da69bb5cb6c58328cb31daf1c9f767ea9678a4b0063525a
   assets/templates/plantuml/activity.puml: 74d1c5d21607b55c80ba8eb87c90257e922ef1aa1c2a6a2697fbf654e78ec42a
   assets/templates/plantuml/class.puml: e5f3c385885200bc2427c263839c5a4cc9cf175336675a5bca15981423157497

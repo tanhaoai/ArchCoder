@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 from .common import digest, read_yaml, write_json, write_yaml, inside
 from .references import sha
-from . import diagram_policy
+from . import diagram_policy, git_context
 
 SKIP={'.git','.cache','.agents','.codex','__pycache__','.venv','node_modules'}
 STATUSES={'covered','partial','unassessed','unknown','excluded-with-reason'}
@@ -17,18 +17,27 @@ def matches(path,pattern):
     return pattern in ('*','**') or path==pattern.rstrip('/') or path.startswith(pattern.rstrip('/')+'/') or fnmatch.fnmatchcase(path,pattern) or (pattern.startswith('**/') and fnmatch.fnmatchcase(path,pattern[3:]))
 
 
+def source_scope(author,root):
+    # Both editable modes and frozen snapshots resolve against their project, not
+    # their different nesting depths. Whole-project relocation preserves identity.
+    author=Path(author).resolve()
+    workspace=next((p.parent.parent for p in author.parents
+                    if (p.name=='architecture' and p.parent.name=='docs')
+                    or (p.name=='archcoder' and p.parent.name=='.cache')),author)
+    return os.path.relpath(root,workspace)
+
+
 def inventory(author,model):
     result={}
     for source in model['sources']:
         root=(Path(author)/source['root']).resolve()
         if not root.is_dir():raise ValueError('Source root unavailable: '+str(root))
-        check=subprocess.run(['git','-C',str(root),'rev-parse','--show-toplevel'],capture_output=True,text=True)
-        if check.returncode==0:
+        git=git_context.capture(root)
+        if git['state'] in ('available','unborn'):
             listed=subprocess.run(['git','-C',str(root),'ls-files','-z','--cached','--others','--exclude-standard','--','.'],capture_output=True,check=True)
             names=sorted(set(os.fsdecode(x) for x in listed.stdout.split(b'\0') if x))
             backend='git'
         else:
-            if 'not a git repository' not in check.stderr.lower():raise ValueError('Cannot inspect source inventory: '+check.stderr.strip())
             names=[];backend='files'
             for directory,dirs,files in os.walk(root,followlinks=False):
                 dirs[:]=[d for d in dirs if d not in SKIP]
@@ -46,17 +55,90 @@ def inventory(author,model):
                 files[name]={'kind':'symlink','target':os.readlink(path),'sha256':digest(target) if target.is_file() and target.is_relative_to(root) else None}
             elif path.is_file():files[name]={'kind':'file','sha256':digest(path)}
             else:files[name]={'kind':'missing-or-submodule','sha256':None}
-        result[source['id']]={'kind':source['kind'],'backend':backend,'files':files}
+        result[source['id']]={'kind':source['kind'],'root':source_scope(author,root),'backend':backend,'git':git_context.scoped_status(git,files),'files':files}
     return {'schema_version':1,'sources':result}
 
 
 def differences(saved,current):
     result=[]
     for source in sorted(set(saved['sources'])|set(current['sources'])):
-        old=saved['sources'].get(source,{}).get('files',{});new=current['sources'].get(source,{}).get('files',{})
+        before=saved['sources'].get(source,{});after=current['sources'].get(source,{})
+        if before and after and (before.get('kind')!=after.get('kind') or (before.get('root') and before['root']!=after.get('root'))):
+            result.append({'source':source,'path':'@scope','change':'scope-changed'})
+        old=before.get('files',{});new=after.get('files',{})
         for path in sorted(set(old)|set(new)):
             if old.get(path)!=new.get(path):result.append({'source':source,'path':path,'change':'added' if path not in old else 'deleted' if path not in new else 'modified'})
     return result
+
+
+def authored_hashes(author):
+    from .workspace import input_files
+    return {p.relative_to(author).as_posix(): digest(p) for p in input_files(author)
+            if p.name != 'analysis-receipt.json'}
+
+
+def last_generation(author):
+    from .workspace import BUILD, MODES
+    author = Path(author).resolve()
+    if author.name not in MODES or author.parent.name != 'architecture' or author.parent.parent.name != 'docs':
+        return {}
+    path = author.parents[2]/BUILD/author.name/'.archcoder-generation.json'
+    try:
+        data = json.loads(path.read_text())
+    except (FileNotFoundError, ValueError):
+        return {}
+    if (isinstance(data, dict) and isinstance(data.get('inventory'), dict)
+            and isinstance(data['inventory'].get('sources'), dict) and isinstance(data.get('inputs'), dict)):
+        return data
+    return {}
+
+
+def update_plan(author,model,strategy='auto',current=None):
+    """Plan inspection without accepting evidence or changing authored facts."""
+    if strategy not in ('auto','full','incremental'):raise ValueError('Unknown update strategy')
+    current=inventory(author,model) if current is None else current
+    path=Path(author)/'analysis-receipt.json';saved=None;reasons=[]
+    if path.exists():
+        try:
+            receipt=json.loads(path.read_text())
+            candidate=receipt.get('inventory') if isinstance(receipt,dict) else None
+            if isinstance(candidate,dict) and isinstance(candidate.get('sources'),dict):
+                if all(isinstance(row,dict) and isinstance(row.get('files'),dict) for row in candidate['sources'].values()):saved=candidate
+        except (ValueError,OSError):pass
+    generation = last_generation(author) if strategy != 'full' else {}
+    baseline = 'accepted-analysis' if saved is not None else None
+    input_changes = []
+    if generation:
+        saved = generation['inventory']
+        baseline = 'last-render'
+        previous = generation['inputs']
+        current_inputs = authored_hashes(Path(author))
+        for name in sorted(previous.keys() | current_inputs.keys()):
+            if previous.get(name) != current_inputs.get(name):
+                kind = 'added' if name not in previous else 'deleted' if name not in current_inputs else 'modified'
+                input_changes.append({'path':name, 'change':kind})
+    if strategy=='full':reasons.append('Explicit full regeneration: inspect the entire declared scope and force all views to render')
+    if saved is None:reasons.append('No usable accepted inventory: full scoped analysis required')
+    changes=differences(saved,current) if saved is not None else []
+    scope_changed=saved is not None and (set(saved['sources'])!=set(current['sources']) or any(c['change']=='scope-changed' for c in changes))
+    if scope_changed:reasons.append('Source scope changed: full scoped analysis required')
+    chosen='full' if strategy=='full' or saved is None or scope_changed else 'incremental'
+    histories={}
+    if chosen=='incremental':
+        for source in model['sources']:
+            ident=source['id'];root=(Path(author)/source['root']).resolve()
+            histories[ident]=git_context.history(root,saved['sources'][ident].get('git',{}),current['sources'][ident].get('git',{}))
+    changed={(c['source'],c['path']) for c in changes}
+    evidence=[e['id'] for e in model.get('evidence',[]) if chosen=='full' or (e['source'],e['path']) in changed or (e['source'],'@scope') in changed]
+    render_arguments = []
+    if chosen == 'full':
+        render_arguments = ['--clean'] if strategy == 'full' else ['--force']
+    return {'requested':strategy,'strategy':chosen,'reasons':reasons,'changes':changes,
+            'affected_evidence':evidence,'history':histories,
+            'baseline':baseline,'rendered_revision':generation.get('revision'),'architecture_changes':input_changes,
+            'render_arguments':render_arguments,
+            'requires_inspection':True,
+            'next_step':'Inspect changed evidence, classify new files and follow contracts into unchanged consumers before analysis-accept' if chosen=='incremental' else 'Inspect all scoped capabilities before analysis-accept; render every view with '+render_arguments[0]}
 
 
 def coverage(author,model,manifest,current=None):
@@ -130,8 +212,10 @@ def coverage(author,model,manifest,current=None):
             'counts':{'obligations':len(obligations),'covered':sum(r.get('status')=='covered' for r in obligations),'unclassified_files':len(unclassified)},'obligations':obligations, 'diagram_assessments':diagram_rows, 'code_review':data['code_review'], 'extraction':extraction}
 
 
-def start(author,model):
-    current=inventory(author,model);write_json(Path(author)/'analysis-pending.json',current)
+def start(author,model,strategy='auto'):
+    current=inventory(author,model)
+    current['update']=update_plan(author,model,strategy,current)
+    write_json(Path(author)/'analysis-pending.json',current)
     path=Path(author)/'coverage.yaml'
     if not path.exists():
         write_yaml(path,{'schema_version':2,'claim':'partial','scope':model.get('scope') or model['project'],'areas':[], 'discovery':[],
@@ -154,7 +238,8 @@ def accept(author,model,manifest,note):
     if changes:raise ValueError('Sources changed during analysis; inspect and restart: '+json.dumps(changes[:20],ensure_ascii=False))
     report=coverage(author,model,manifest,current)
     if report['errors']:raise ValueError('\n'.join(report['errors']))
-    receipt={'schema_version':1,'inventory':current,'coverage_sha256':digest(Path(author)/'coverage.yaml'),'note':note,'analysis_status':report['status']}
+    receipt={'schema_version':1,'inventory':current,'coverage_sha256':digest(Path(author)/'coverage.yaml'),'note':note,'analysis_status':report['status'],'update':json.loads(pending.read_text()).get('update',{})}
+    receipt['update'].pop('history',None)
     write_summary(author,report)
     write_json(Path(author)/'analysis-receipt.json',receipt)
     return report

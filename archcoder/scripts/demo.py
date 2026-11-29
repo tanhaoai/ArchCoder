@@ -43,12 +43,14 @@ def create(destination):
                       {'id':'req_money','text':'金额使用整数最小货币单位','source':'requirements.md:3','acceptance':[{'id':'ac_money','text':'订单金额为整数','verification':'static'}]}]
         for requirement in requirements:requirement['evidence_refs']=['ev_requirements']
         entities=[]
-        for eid,name,kind,desc in [('caller','用户','external','提交订单'),('orders','订单应用','container','接收订单与返回受理结果'),('payment','扣款处理','component','执行扣款'),('submission','orders.py','component','订单提交编排与扣款边界'),('order','Order','record','保存订单标识与金额')]:
+        for eid,name,kind,desc in [('caller','用户','external','提交订单'),('system','订单系统','system','处理订单与扣款'),('orders','订单应用','container','接收订单与返回受理结果'),('payment','扣款处理','component','执行扣款'),('submission','orders.py','component','订单提交编排与扣款边界'),('order','Order','record','保存订单标识与金额')]:
             e={'id':eid,'name':name,'kind':kind,'responsibility':desc,'evidence_status':'proposed' if target else 'confirmed','evidence_refs':['ev_order' if eid=='order' else 'ev_submit'],'requirement_refs':['req_money' if eid=='order' else 'req_async']}
+            if eid=='orders':e['parent']='system'
+            if eid=='order':e['parent']='submission'
             if eid in {'payment','submission'}:e['parent']='orders'
             entities.append(e)
         model={'schema_version':'1.0','project':'订单示例','short_name':'订单','mode':mode,'scope':'小型可检查示例；目标设计与同步示例代码对照，不代表生产运行验证。','sources':[{'id':'repo','kind':'files','root':'../../..'}],'entities':entities,
-               'relations':[{'id':'submit','from':'caller','to':'orders','kind':'calls','label':'提交订单','evidence_refs':['ev_submit'],'requirement_refs':['req_async']}],
+               'relations':[{'id':'use_system','from':'caller','to':'system','kind':'uses','label':'提交订单','evidence_refs':['ev_submit'],'requirement_refs':['req_async']},{'id':'submit','from':'caller','to':'orders','kind':'calls','label':'提交订单','evidence_refs':['ev_submit'],'requirement_refs':['req_async']}],
                'evidence':evidence,'requirements':requirements,'decisions':[{'id':'dec_async','text':'采用异步事件处理扣款'}] if target else [],'assumptions':[],'limitations':['并发幂等需要测试证据；本示例未运行应用代码。']}
         write_yaml(author/'model/architecture.yaml',model)
         coverage={k:{'status':'not-applicable','reason':'Outside this example scope'} for k in KINDS}
@@ -57,10 +59,10 @@ def create(destination):
         sequence_header='actor "$N_caller" as caller\nparticipant "$N_orders" as orders\nparticipant "$N_payment" as payment\ncaller -> orders : submit(order)\n'
         sequence_body=('alt $L_failure\n orders --> caller : 复用已受理结果\nelse 首次请求\n orders ->> payment : $L_send\n orders --> caller : 已受理\nend\n' if target else
                        'orders -> payment : $L_send\npayment --> orders : result\nalt $L_failure\n orders --> caller : 抛出错误\nelse 结果可用\n orders -> orders : $L_audit\n orders --> caller : result\nend\n')
-        definitions=[('overview','context','系统边界',{'caller':'caller','orders':'orders'},[],['submit'],[],
-                      'Person_Ext(caller, $N_caller, "提交订单")\nSystem(orders, $N_orders, "订单处理")\nR_submit()\n'),
-                     ('containers','container','订单应用边界',{'caller':'caller','orders':'orders'},['system_scope'],['submit'],[],
-                      'Person_Ext(caller, $N_caller, "提交订单")\nSystem_Boundary(system_scope, "订单处理系统") {\n Container(orders, $N_orders, "Python", $D_orders)\n}\nR_submit()\n'),
+        definitions=[('overview','context','系统边界',{'caller':'caller','system':'system'},[],['use_system'],[],
+                      'Person_Ext(caller, $N_caller, "提交订单")\nSystem(system, $N_system, $D_system)\nR_use_system()\n'),
+                     ('containers','container','订单应用边界',{'caller':'caller','orders':'orders','system':'system'},[],['submit'],[],
+                      'Person_Ext(caller, $N_caller, "提交订单")\nSystem_Boundary(system, $N_system) {\n Container(orders, $N_orders, "Python", $D_orders)\n}\nR_submit()\n'),
                      ('components','component','提交与扣款职责',{'orders':'orders','submission':'submission','payment':'payment'},[],[],[],
                       'Container_Boundary(orders, $N_orders) {\n Component(submission, $N_submission, "Python module", $D_submission)\n Component(payment, $N_payment, "Python function", $D_payment)\n}\nRel(submission, payment, "'+('发布扣款事件' if target else '同步调用 charge(order)')+'")\n'),
                      ('checkout','sequence','提交与扣款',{'caller':'caller','orders':'orders','payment':'payment'},[],[],
@@ -79,12 +81,14 @@ def create(destination):
                   'relation_refs':relations,'evidence_refs':['ev_submit','ev_order'],'requirement_refs':['req_async','req_unique','req_money'],'alias_map':aliases,'local_aliases':locals_,
                   'notation':{'context':'C4 Context','container':'C4 Container','component':'C4 Component'}.get(kind,'UML'),'constructs':[],'visual_strategy':STRATEGY_BY_KIND[kind],'elements':elements}
             if vid!='overview':view['parent_view']='containers' if vid in {'components','checkout'} else 'components' if vid=='order_model' else 'overview'
-            if vid=='components':view['focus_entity']='orders'
-            if vid=='order_model':view['focus_entity']='submission'
+            if vid=='containers':view['parent_entity']='system'
+            if vid=='components':view['parent_entity']='orders'
+            if vid=='order_model':view['parent_entity']='submission'
+            if 'parent_entity' in view:view.pop('description_name')
             write_yaml(path/'view.yaml',view)
             write_yaml(path/'layout.yaml',{'schema_version':'3.1','view_id':vid,'engine':'plantuml','strategy':'automatic','constraints':{'direction':'left-to-right'} if kind in {'context','class'} else {}})
             refs.append(folder+'/view.yaml');coverage[kind]={'status':'insufficient-evidence','reason':'Await rendering and review'};plans[kind]={'views':[vid],'questions':[name],'rationale':'Explains '+name,'split_axes':[]}
-        write_yaml(author/'project.yaml',{'schema_version':'3.1','coverage':coverage,'view_plan':plans,'views':refs,'home':'overview','entry_entity':'orders'})
+        write_yaml(author/'project.yaml',{'schema_version':'3.1','decomposition_scope':{'partial':'Comparison example for order submission'},'coverage':coverage,'view_plan':plans,'views':refs,'home':'overview','entry_entity':'system'})
         for name,text in [('README.md','# 订单示例\n'),('assumptions.md','无隐含部署假设。\n'),('evidence.md','# 依据\n\n## ev_submit\norders.py:12 submit\n\n## ev_order\norders.py:4 Order\n'),('requirements-map.md','req_async → checkout/send；req_unique → checkout/failure；req_money → order_model/total。\n'),('decisions.md','目标采用异步事件；现状以源码为准。\n')]:
             (author/name).write_text(text)
         write_yaml(author/'presentation.lock.yaml',presentation_lock())

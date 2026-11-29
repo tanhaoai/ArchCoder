@@ -1,0 +1,6 @@
+{% macro icon(project) -%}
+{%- set svg -%}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#183650"/><text x="20" y="21" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif" font-size="25" font-weight="650" fill="white">{{ project.strip()[:1]|forceescape }}</text></svg>{%- endset -%}
+data:image/svg+xml,{{ svg|string|urlencode }}
+{%- endmacro %}
+{% macro favicon(project) -%}<link rel="icon" type="image/svg+xml" href="{{ icon(project) }}">{%- endmacro %}
+{% macro mark(project) -%}<img class="project-mark" src="{{ icon(project) }}" alt="" aria-hidden="true" width="28" height="28" style="vertical-align:middle">{%- endmacro %}

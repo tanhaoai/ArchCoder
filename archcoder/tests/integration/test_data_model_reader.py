@@ -13,7 +13,7 @@ class DataModelReader(unittest.TestCase):
     def test_details_sources_and_transparent_flow_labels(self):
         from data_model_fixture import create_data_demo, DDL
         from lib import workspace as ws
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import expect, sync_playwright
         with tempfile.TemporaryDirectory() as temp:
             configured=os.environ.get('ARCHCODER_DATA_DEMO')
             repo=Path(configured).resolve() if configured else create_data_demo(Path(temp)/'repo')
@@ -27,7 +27,8 @@ class DataModelReader(unittest.TestCase):
                 errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
                 page.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.__copied=text}}})")
                 page.goto((build/'views/storage.html').as_uri())
-                self.assertIn('数据模型图',page.title())
+                self.assertEqual('数据模型图 · 订单与客户',page.title())
+                self.assertEqual('订单与客户',page.locator('nav a[aria-current="page"]').inner_text())
                 page.screenshot(path=str(SKILL.parents[0]/'output/playwright/data-model-diagram.png'))
                 page.locator('.light-diagram [data-entity-id="stored_orders"]').first.click()
                 self.assertIn('可选备注',page.locator('#detail .ac-data-model').inner_text())
@@ -68,7 +69,28 @@ class DataModelReader(unittest.TestCase):
                 self.assertEqual(frame.locator(':target').get_attribute('id'),'L8')
                 frame.locator('#wrap').click();self.assertLessEqual(frame.locator('.code').evaluate('e=>e.scrollWidth-e.clientWidth'),1)
                 page.screenshot(path=str(SKILL.parents[0]/'output/playwright/source-full-file.png'))
-                page.keyboard.press('Escape')
+                # Keep the full-source pane shorter than the 14-line fixture.
+                def check_scroll(tab, document):
+                    pane = document.locator('.code')
+                    self.assertTrue(pane.evaluate('e=>e.scrollHeight>e.clientHeight'))
+                    pane.hover()
+                    tab.mouse.wheel(0, -2000)
+                    expect(document.locator('#L1')).to_be_in_viewport()
+                    tab.mouse.wheel(0, 2000)
+                    expect(document.locator('.line').last).to_be_in_viewport()
+                    self.assertGreater(pane.evaluate('e=>e.scrollTop'), 0)
+                    tab.mouse.wheel(0, -2000)
+                    expect(document.locator('#L1')).to_be_in_viewport()
+                page.set_viewport_size({'width':1000,'height':300})
+                check_scroll(page, frame)
+                with page.expect_popup() as popup:
+                    page.locator('#ac-code-dialog a[target="_blank"]').click()
+                standalone = popup.value
+                standalone.set_viewport_size({'width':480,'height':300})
+                check_scroll(standalone, standalone)
+                standalone.close()
+                page.set_viewport_size({'width':1600,'height':1000})
+                page.locator('#ac-code-dialog').get_by_role('button',name='关闭',exact=True).click()
                 page.locator('#ac-compare').check()
                 actual=page.frame_locator('.ac-pair-cell[data-mode="as-is"] iframe')
                 actual.locator('.light-diagram [data-entity-id="stored_orders"]').first.click()

@@ -58,8 +58,9 @@ Shared `R_relation_id()` macros supply clickable relation labels automatically.
 
 ## Reader behavior
 
-A click selects details; the separate chevron drills into internal views. Leaf nodes remain
-selectable. The index searches names and canonical keys; copy actions include
+A click on an expandable entity selects details; its chevron opens the internal view.
+Leaf entities are gray and inert. Their records remain accessible in the reference index.
+The index searches names and canonical keys; copy actions include
 mode/revision. If file-URL clipboard access fails, a selected text area provides the same text.
 
 The full-source action opens the evidence-bound file snapshot in a dialog, with line

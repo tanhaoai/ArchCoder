@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from importlib.metadata import PackageNotFoundError, version
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -17,6 +18,11 @@ LANGUAGES = {'.py': 'python', '.pyi': 'python', '.sql': 'sql', '.js': 'javascrip
              '.jsx': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript',
              '.ts': 'typescript', '.tsx': 'tsx'}
 DECLARATIONS = {'module', 'class', 'function', 'method', 'field', 'table', 'column', 'index', 'foreign-key', 'constraint'}
+DISCOVERY_SKIP = {'.git', '.hg', '.svn', '.agents', '.codex', '.cache', '.tox', '.nox',
+                  '.pytest_cache', '.mypy_cache', '.ruff_cache', '__pycache__', '.venv',
+                  'venv', 'site-packages', 'node_modules', 'bower_components', 'vendor',
+                  'vendored', 'third_party', 'third-party', 'external', 'externals', 'dist',
+                  'build', 'out', 'coverage', '.next', '.nuxt', '.turbo', '.output'}
 
 
 def _hash(value):
@@ -41,17 +47,52 @@ def backend(language):
             'grammar': _version('tree-sitter-javascript' if language == 'javascript' else 'tree-sitter-typescript')}
 
 
+def _selection(root, sources, config):
+    """Discover supported files under owned roots, overlaying explicit per-file settings."""
+    specs = {}
+    for entry in config.get('files', []):
+        source, relative = entry['source'], entry['path']
+        if config.get('roots'):
+            relative = Path(relative).as_posix()
+        if (source, relative) in specs:
+            raise ValueError('Extraction files must be unique by source/path')
+        specs[source, relative] = {**entry, 'path': relative}
+
+    def fail(exc):
+        raise exc
+
+    for entry in config.get('roots', []):
+        source, relative = entry['source'], Path(entry['path'])
+        if source not in sources:
+            raise ValueError('Extraction refers to unknown source: '+source)
+        base = (Path(root)/sources[source]['root']).resolve()
+        directory = inside(base, relative)
+        if directory != base/relative or not directory.is_dir():
+            raise ValueError(f'Extraction root must be a real directory within {source}: {relative}')
+        if any(part.lower() in DISCOVERY_SKIP for part in relative.parts) or (directory/'pyvenv.cfg').exists():
+            raise ValueError(f'Extraction root is a dependency, cache or build directory: {relative}')
+        for current, dirs, names in os.walk(directory, onerror=fail, followlinks=False):
+            current = Path(current)
+            dirs[:] = sorted(name for name in dirs if name.lower() not in DISCOVERY_SKIP
+                             and not (current/name).is_symlink() and not (current/name/'.git').exists()
+                             and not (current/name/'pyvenv.cfg').exists()
+                             and (current/name).relative_to(base).as_posix() != 'docs/architecture')
+            for name in names:
+                path = current/name
+                if path.suffix.lower() in LANGUAGES and not path.is_symlink() and path.is_file():
+                    key = (source, path.relative_to(base).as_posix())
+                    specs.setdefault(key, {'source': source, 'path': key[1]})
+    return [specs[key] for key in sorted(specs)]
+
+
 def collect(root, model):
-    """Parse explicitly selected files. No timestamps, host paths or random IDs."""
+    """Re-enumerate configured roots and parse the current selection."""
     config = model.get('extraction', {})
     sources = {s['id']: s for s in model['sources']}
     files, facts, diagnostics = [], [], []
     read_files = []
-    specs = config.get('files', [])
-    keys = [(f['source'], f['path']) for f in specs]
-    if len(keys) != len(set(keys)):
-        raise ValueError('Extraction files must be unique by source/path')
-    for spec in sorted(specs, key=lambda f: (f['source'], f['path'])):
+    specs = _selection(root, sources, config)
+    for spec in specs:
         source, relative = spec['source'], spec['path']
         if source not in sources:
             raise ValueError('Extraction refers to unknown source: '+source)
@@ -133,7 +174,12 @@ def collect(root, model):
             file['status'] = 'partial'
     if any(hashlib.sha256(path.read_bytes()).hexdigest() != digest for path, digest in read_files):
         raise ValueError('Sources changed during extraction; retry against a stable snapshot')
-    return {'schema_version': 1, 'scope': 'selected-files', 'files': files,
+    scope = {'scope': 'selected-files'}
+    if config.get('roots'):
+        if specs != _selection(root, sources, config):
+            raise ValueError('Source membership changed during extraction; retry against a stable snapshot')
+        scope = {'scope': 'declared-roots', 'roots': sorted(config['roots'], key=lambda f: (f['source'], f['path']))}
+    return {'schema_version': 1, **scope, 'files': files,
             'facts': sorted(facts, key=lambda f: f['id']), 'diagnostics': diagnostics}
 
 
@@ -154,27 +200,39 @@ def refresh(root, *, source=None, paths=None, language=None, dialect=None):
     model = read_yaml(model_path)
     if model['mode'] != 'as-is':
         raise ValueError('Source extraction belongs to As-Is; To-Be describes design intent')
+    config = model.get('extraction', {})
+    specs = config.get('files', [])
     if paths:
         if not source:
             raise ValueError('--path requires --source')
-        specs = [f for f in model.get('extraction', {}).get('files', [])
-                 if (f['source'], f['path']) not in {(source, p) for p in paths}]
-        specs += [{'source': source, 'path': p, **({'language': language} if language else {}),
-                   **({'dialect': dialect} if dialect else {})} for p in paths]
-    else:
-        specs = model.get('extraction', {}).get('files') or [
+        by_key = {(f['source'], f['path']): f for f in specs}
+        if len(by_key) != len(specs):
+            raise ValueError('Extraction files must be unique by source/path')
+        for path in paths:
+            entry = {**by_key.get((source, path), {}), 'source': source, 'path': path}
+            if language:
+                entry['language'] = language
+            if dialect:
+                entry['dialect'] = dialect
+            by_key[source, path] = entry
+        specs = [by_key[key] for key in sorted(by_key)]
+    elif not specs and not config.get('roots'):
+        specs = [
             {'source': sid, 'path': path, **({'dialect': dialect} if Path(path).suffix.lower() == '.sql' and dialect else {})}
             for sid, path in sorted({(e['source'], e['path']) for e in model.get('evidence', [])
                                      if Path(e['path']).suffix.lower() in LANGUAGES})]
-    if not specs:
-        raise ValueError('No supported evidence files; select files using --source and --path')
-    model['extraction'] = {'schema_version': 1, 'files': sorted(specs, key=lambda f: (f['source'], f['path']))}
+    if not specs and not config.get('roots'):
+        raise ValueError('No supported evidence files; configure extraction.roots or select files using --source and --path')
+    model['extraction'] = {**config, 'schema_version': 1}
+    if specs:
+        model['extraction']['files'] = specs
     store = collect(root, model)
     write_json(root/STORE, store)
-    write_yaml(model_path, model)
+    if model['extraction'] != config:
+        write_yaml(model_path, model)
     return {'store': str(root/STORE), 'files': len(store['files']), 'facts': len(store['facts']),
             'status': 'partial' if store['diagnostics'] else 'parsed',
-            'diagnostics': store['diagnostics'], 'scope': 'selected-files',
+            'diagnostics': store['diagnostics'], 'scope': store['scope'],
             'unbound_entities': [e['id'] for e in model['entities'] if e['kind'] in {'class', 'interface'} and not e.get('code_model')]}
 
 
@@ -553,7 +611,7 @@ def summary(root, model):
         return {'status': 'not-run', 'scope': 'none', 'note': 'Evidence-only authoring; no parser-backed extraction claim'}
     store = load(root)
     counts = Counter(f['kind'] for f in store['facts'])
-    return {'status': 'partial' if store['diagnostics'] else 'parsed', 'scope': 'selected-files',
+    return {'status': 'partial' if store['diagnostics'] else 'parsed', 'scope': store['scope'],
             'files': len(store['files']), 'fact_counts': dict(sorted(counts.items())),
             'bound_classes': [e['id'] for e in model['entities'] if e.get('code_model')],
             'bound_tables': [e['id'] for e in model['entities'] if e.get('data_model', {}).get('source_fact')],

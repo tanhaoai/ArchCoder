@@ -1,0 +1,29 @@
+id: overview
+kind: context
+mode: as-is
+scope: orders
+source: sources/as-is/overview/content.puml
+layout_source: sources/as-is/overview/layout.yaml
+description_name: 系统边界
+description: 订单调用方与本地订单系统。
+theme: editorial-light
+entity_refs:
+- caller
+- system
+relation_refs:
+- use_system
+evidence_refs:
+- ev_submit
+- ev_order
+requirement_refs:
+- req_async
+- req_unique
+- req_money
+alias_map:
+  caller: caller
+  system: system
+local_aliases: []
+notation: C4 Context
+constructs: []
+visual_strategy: presentation
+elements: []

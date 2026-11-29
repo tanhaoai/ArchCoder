@@ -109,10 +109,15 @@ def fingerprint(root,model,view,tokens):
     return hashlib.sha256(json.dumps(content,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
 
 
+from lib import langgraph_view
+
 def render(args):
     root=Path(args.bundle).resolve();verify_vendor();verify_presentation(root)
     model,manifest,errors=validate_bundle(root)
     if errors:raise ValueError("\n".join(errors))
+    manifest=langgraph_view.resolved(root,model,manifest,write_sources=True)
+    from lib.view_directory import manifest_directory
+    manifest['directory']=manifest_directory(model, manifest)
     tokens=load_tokens(root,args.theme)
     if args.theme:
         write_yaml(output(root,"styles/tokens.yaml"),tokens)
@@ -138,6 +143,7 @@ def render(args):
         record={"hashes":parts,"changed":[k for k,v in parts.items() if previous.get("hashes",{}).get(k)!=v],"fingerprint":key,"kind":view["kind"],"machine_status":"failed","visual_review":"visual-review-not-run","errors":[]}
         try:
             renderer=typed_svg_renderer if view["kind"] in TYPED else plantuml_renderer
+            if view["kind"]=="langgraph":renderer=langgraph_view
             native=renderer.render(root,model,view,tokens)
             svg=annotate(decorate(enhance(native,view,model,tokens),view,tokens),view)
             svg_errors=check_svg(svg)
@@ -172,6 +178,7 @@ def render(args):
             record["machine_status"]="failed" if record["errors"] else "passed"
             record['render_status']='passed' if not [e for e in record['errors'] if e!='browser-check-not-run'] else 'failed'
             paths=[f'rendered/{view["id"]}.reader.svg',f'rendered/{view["id"]}.reader.dark.svg',f'rendered/{view["id"]}.svg',f'rendered/{view["id"]}.dark.svg',f'generated/previews/{view["id"]}.html']
+            if view['kind']=='langgraph':paths.append(view['source'])
             if inside(root,f'rendered/{view["id"]}.png').exists():paths.append(f'rendered/{view["id"]}.png')
             if not args.no_browser:paths.append(f'validation/{view["id"]}-page.png')
             record["outputs"]={p:digest(inside(root,p)) for p in paths}
@@ -215,6 +222,7 @@ def review(args):
 
 def check(args):
     root=Path(args.bundle).resolve();model,manifest,errors=validate_bundle(root)
+    manifest=langgraph_view.resolved(root,model,manifest)
     bp=inside(root,"build-manifest.json");build=json.loads(bp.read_text()) if bp.exists() else {"views":{}}
     tokens=load_tokens(root)
     try:verify_presentation(root)
@@ -243,7 +251,7 @@ def check(args):
             if not path.exists() or record.get(f"reviewed_{ext}_sha256")!=digest(path):problems.append(f"{ext} review missing/stale")
         view["status"]="failed" if problems else ("assumption-based" if model["mode"]=="to-be" and model.get("assumptions") else "generated")
         errors.extend(view["id"]+": "+p for p in problems)
-    for kind in KINDS:
+    for kind in (*KINDS,'langgraph'):
         selected=[v for v in manifest.get("views",[]) if v["kind"]==kind]
         if selected:
             state="failed" if any(v["status"]=="failed" for v in selected) else selected[0]["status"]

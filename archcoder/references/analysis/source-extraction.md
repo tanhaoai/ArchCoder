@@ -7,14 +7,38 @@ Architecture boundaries, ownership, dispatch and runtime behavior still require 
 
 ## Extract, inspect, bind
 
-1. Establish the source inventory with `analysis-start`. Select files from scoped
-   entrypoints, core/security classes and storage definitions, not old diagrams alone.
-2. Invoke `run.py extract --source SOURCE_ID --path PATH` in the target project. Repeat
-   `--path` for a batch. Paths are relative to the registered source root. SQL requires
-   `--dialect` (for example `postgres` or `sqlite`). Explicit selections merge into
-   `model/architecture.yaml:extraction.files`; edit that list to remove files.
-   Without paths, an existing selection is reused; the first run selects supported
-   evidence files only. This default is **not** whole-project discovery.
+1. Establish the source inventory with `analysis-start`. For whole-system As-Is analysis,
+   configure `extraction.roots` in `model/architecture.yaml` for every owned implementation
+   directory, including each independently shipped application. Use source IDs from
+   `sources` and paths relative to their registered directories. Select narrow roots
+   wherever a repository also contains external services, fixtures or generated assets.
+
+   ```yaml
+   extraction:
+     schema_version: 1
+     roots:
+       - {source: web, path: '.'}
+       - {source: backend, path: knowrelay}
+     files:
+       - {source: backend, path: knowrelay/schema.sql, dialect: postgres}
+   ```
+
+   The optional `files` list supplies per-file parser settings and can select files
+   outside the discovery directories within a registered source. Overlapping roots
+   and a file override yield one record per source ID and relative path.
+2. Invoke `run.py extract --mode as-is` in the target project. Each extraction and
+   `extract-check` enumerates the current files on disk, including new untracked files.
+   Discovery includes Python, SQL, JS/JSX and TS/TSX extensions, skips symlinks,
+   nested Git worktrees, virtual environments, conventional dependency, build and
+   cache directories, and excludes the project's `docs/architecture` tree when
+   encountered under the repository source root. Inspect the generated file list
+   against the source inventory and record unsupported languages separately.
+
+   For a selected-file analysis, use `run.py extract --source SOURCE_ID --path PATH`.
+   Repeat `--path` for a batch. SQL needs a declared dialect such as `postgres` or
+   `sqlite`. Pass `--dialect` on an explicit selection or edit the file entry.
+   Without configured roots the selection stays fixed. On the first run without
+   roots or explicit selections, supported evidence files seed the selection.
 3. Inspect `model/source-facts.json`: files/backend versions, facts, exact ranges and
    diagnostics. The store is generated; change source/config and re-extract to change it.
    `parsed` describes selected syntax, never full architecture coverage. `partial` retains

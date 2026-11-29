@@ -48,7 +48,9 @@ def create_data_demo(destination):
         source=f'sources/{mode}/storage';folder=author/source;folder.mkdir(parents=True)
         (folder/'content.puml').write_text('@startuml\nD_stored_orders()\nD_customers()\nR_order_customer()\n@enduml\n')
         view=deepcopy(read_yaml(author/f'sources/{mode}/order_model/view.yaml'))
-        view.pop('focus_entity');view.update(id='storage',kind='er',source=source+'/content.puml',layout_source=source+'/layout.yaml',description_name='订单与客户',description='独立持久化结构示例；点击表与关系查看完整详情',entity_refs=list(details),alias_map={k:k for k in details},relation_refs=['order_customer'],elements=[],evidence_refs=['ev_schema'],requirement_refs=['req_schema'],notation="IE / Crow’s Foot",visual_strategy=STRATEGY_BY_KIND['er'])
+        for field_name in ('focus_entity', 'parent_entity'):
+            view.pop(field_name, None)
+        view.update(id='storage',kind='er',source=source+'/content.puml',layout_source=source+'/layout.yaml',description_name='订单与客户',description='独立持久化结构示例；点击表与关系查看完整详情',entity_refs=list(details),alias_map={k:k for k in details},relation_refs=['order_customer'],elements=[],evidence_refs=['ev_schema'],requirement_refs=['req_schema'],notation="IE / Crow’s Foot",visual_strategy=STRATEGY_BY_KIND['er'])
         write_yaml(folder/'view.yaml',view)
         write_yaml(folder/'layout.yaml',{'schema_version':'3.1','view_id':'storage','engine':'plantuml','strategy':'automatic','constraints':{'direction':'left-to-right'}})
         project=read_yaml(author/'project.yaml');project['views'].append(source+'/view.yaml');project['view_plan']['er']={'views':['storage'],'questions':['订单与客户如何关联？'],'rationale':'Persistent SQL storage','split_axes':[]};project['coverage']['er']={'status':'insufficient-evidence','reason':'Await render review'};write_yaml(author/'project.yaml',project)

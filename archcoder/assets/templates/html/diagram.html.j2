@@ -1,14 +1,15 @@
+{% from 'project-mark.html.j2' import mark, favicon -%}
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; base-uri 'none'">
-<title>{{ view.title }} · {{ model.project }}</title>
+{{ favicon(model.project) }}<title>{{ view.title }}</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:32px;background:{{ tokens.canvas }};color:{{ tokens.text }};font:16px "{{ tokens.font }}",sans-serif}
 main{max-width:1440px;margin:auto}.meta{display:flex;flex-wrap:wrap;gap:12px;color:{{ tokens.muted_text }};font-size:14px;margin-bottom:18px}
 .tag{border:1px solid {{ tokens.border }};padding:5px 9px;border-radius:4px}.diagram{overflow-x:auto;border:1px solid {{ tokens.border }};border-radius:6px;background:{{ tokens.surface }}}
 svg{display:block;max-width:none;flex-shrink:0}p{max-width:1000px;line-height:1.7}h1{font-size:30px;font-weight:600;margin:0 0 18px}footer{border-top:1px solid {{ tokens.border }};margin-top:28px;padding-top:18px;color:{{ tokens.muted_text }};font-size:13px}a{color:{{ tokens.accent }}}
 </style></head><body><main><h1>{{ view.title }}</h1>
-<div class="meta"><span class="tag">{{ model.project }}</span><span class="tag">{{ view.mode }}</span><span class="tag">{{ view.kind }}</span><span class="tag">{{ tokens.theme }}</span><span class="tag">{{ {'presentation':'展示型','notation-enhanced':'规范增强型','strict-semantic':'严格语义型'}[view.visual_strategy] }}</span></div>
+<div class="meta"><span class="tag">{{ mark(model.project) }} {{ model.project }}</span><span class="tag">{{ view.mode }}</span><span class="tag">{{ view.kind }}</span><span class="tag">{{ tokens.theme }}</span><span class="tag">{{ {'presentation':'展示型','notation-enhanced':'规范增强型','strict-semantic':'严格语义型'}[view.visual_strategy] }}</span></div>
 <div class="diagram">{{ svg|safe }}</div>
 {% if view.description %}<p>{{ view.description }}</p>{% endif %}
 <p>{{ view.scope }}</p><footer>依据：{{ view.evidence_refs|join(', ') if view.mode == 'as-is' else view.requirement_refs|join(', ') }}<br>可编辑源文件：{{ view.source }} · {{ view.notation }} · 离线页面</footer>

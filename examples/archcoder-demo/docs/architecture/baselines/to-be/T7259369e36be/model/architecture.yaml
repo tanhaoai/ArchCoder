@@ -1,0 +1,325 @@
+schema_version: '1.0'
+project: 订单示例
+short_name: 订单
+mode: to-be
+scope: 订单 CLI 的异步扣款目标设计，覆盖接收、重复请求、状态查询与本地持久化。
+sources:
+- id: repo
+  kind: files
+  root: ../../../../..
+entities:
+- id: caller
+  name: 用户
+  kind: external
+  responsibility: 提交订单、重复请求或按订单号查询
+  evidence_status: proposed
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+- id: system
+  name: 订单系统
+  kind: system
+  responsibility: 接收订单、处理扣款并保存可查询的订单结果
+  evidence_status: proposed
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+  - req_unique
+  - req_status
+  - req_conflict
+- id: orders
+  name: 订单应用
+  kind: container
+  responsibility: 持久化受理并查询状态
+  evidence_status: proposed
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+  - req_unique
+  - req_status
+  - req_conflict
+  parent: system
+- id: payment
+  name: 扣款处理
+  kind: component
+  responsibility: 消费持久化待扣款事件并写回状态
+  evidence_status: proposed
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+  parent: orders
+- id: submission
+  name: orders.py
+  kind: component
+  responsibility: 写入待扣款订单并返回已受理
+  evidence_status: proposed
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+  - req_unique
+  - req_money
+  - req_conflict
+  parent: orders
+- id: order
+  name: Order
+  kind: record
+  responsibility: 保存订单标识与金额
+  evidence_status: proposed
+  evidence_refs:
+  - ev_money_req
+  requirement_refs:
+  - req_money
+  parent: submission
+- id: order_db
+  name: 订单数据库
+  kind: store
+  responsibility: 持久化订单状态与每单扣款记录
+  evidence_status: proposed
+  evidence_refs: &id001
+  - ev_duplicate_req
+  - ev_status_req
+  - ev_conflict_req
+  requirement_refs: &id002
+  - req_unique
+  - req_money
+  - req_status
+  - req_conflict
+  parent: system
+- id: order_rows
+  name: orders
+  kind: record
+  responsibility: 以订单号为主键保存金额和状态
+  evidence_status: proposed
+  evidence_refs: *id001
+  requirement_refs: *id002
+  data_model:
+    kind: table
+    storage: table
+    description: 以订单号为主键保存金额和状态
+    fields:
+    - name: id
+      type: TEXT
+      nullable: false
+      primary_key: true
+      foreign_key: false
+      description: 唯一订单号
+      key: false
+    - name: total
+      type: INTEGER
+      nullable: false
+      primary_key: false
+      foreign_key: false
+      description: 订单金额，使用整数最小货币单位
+      key: true
+    - name: status
+      type: TEXT
+      nullable: false
+      primary_key: false
+      foreign_key: false
+      description: 待扣款、已扣款或拒绝
+      key: true
+    indexes: []
+    constraints:
+    - name: nullability_31174af460e2
+      definition: NOT NULL
+    - name: check_d47a6bde5acc
+      definition: CHECK (total > 0)
+    - name: primary_key_4e96bde972c4
+      definition: PRIMARY KEY
+    - name: check_7aa62be04bda
+      definition: CHECK (status IN ('pending', 'paid', 'declined'))
+    - name: nullability_c5cd818facdf
+      definition: NOT NULL
+    - name: nullability_38dd5746e891
+      definition: NOT NULL
+    completeness: complete
+    gaps: []
+  parent: order_db
+- id: payment_rows
+  name: payments
+  kind: record
+  responsibility: 以订单号为主键保存每笔模拟扣款结果
+  evidence_status: proposed
+  evidence_refs: *id001
+  requirement_refs: *id002
+  data_model:
+    kind: table
+    storage: table
+    description: 以订单号为主键保存每笔模拟扣款结果
+    fields:
+    - name: order_id
+      type: TEXT
+      nullable: false
+      primary_key: true
+      foreign_key: true
+      description: 引用订单的主键
+      key: false
+    - name: charged
+      type: INTEGER
+      nullable: false
+      primary_key: false
+      foreign_key: false
+      description: 实际模拟扣款金额，拒绝时为零
+      key: true
+    indexes: []
+    constraints:
+    - name: foreign_key_94e216fcf5be
+      definition: FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT
+        ON UPDATE RESTRICT
+    - name: primary_key_26eb88c88675
+      definition: PRIMARY KEY
+    - name: check_f242e77485e9
+      definition: CHECK (charged >= 0)
+    - name: nullability_45b94cd4a3d4
+      definition: NOT NULL
+    - name: nullability_782422a52af5
+      definition: NOT NULL
+    completeness: complete
+    gaps: []
+  parent: order_db
+- id: charge_impl
+  name: consume_charge
+  kind: function
+  responsibility: 消费持久化待扣款事件并写回状态
+  evidence_status: proposed
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+  parent: payment
+relations:
+- id: use_system
+  from: caller
+  to: system
+  kind: uses
+  label: 提交订单
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+- id: submit
+  from: caller
+  to: orders
+  kind: calls
+  label: 提交订单
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+- id: order_persistence
+  from: orders
+  to: order_db
+  kind: writes
+  label: 写入订单与扣款结果
+  technology: SQLite
+  evidence_refs: *id001
+  requirement_refs: *id002
+- id: payment_order
+  from: payment_rows
+  to: order_rows
+  kind: references
+  label: 对应订单
+  evidence_refs: *id001
+  requirement_refs:
+  - req_unique
+  - req_status
+  data_model:
+    kind: relationship
+    relationship_type: foreign-key
+    completeness: complete
+    gaps: []
+    from_fields:
+    - order_id
+    to_fields:
+    - id
+    from_cardinality: zero-or-one
+    to_cardinality: one
+    foreign_key: FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT
+      ON UPDATE RESTRICT
+    on_delete: RESTRICT
+    on_update: RESTRICT
+    rules:
+    - 每条扣款记录对应一笔订单；订单可以尚无扣款结果。
+evidence:
+- id: ev_requirements
+  source: repo
+  path: requirements.md
+  line: 1
+  sha256: 33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8
+- id: ev_duplicate_req
+  source: repo
+  path: requirements.md
+  line: 2
+  sha256: 33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8
+- id: ev_money_req
+  source: repo
+  path: requirements.md
+  line: 3
+  sha256: 33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8
+- id: ev_status_req
+  source: repo
+  path: requirements.md
+  line: 4
+  sha256: 33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8
+- id: ev_conflict_req
+  source: repo
+  path: requirements.md
+  line: 5
+  sha256: 33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8
+requirements:
+- id: req_async
+  text: 提交订单后异步处理扣款。
+  source: requirements.md:1
+  evidence_refs:
+  - ev_requirements
+  acceptance:
+  - id: ac_async
+    text: 提交路径发布持久化扣款事件，提交后由消费者执行扣款
+    verification: static
+- id: req_unique
+  text: 相同订单不得重复扣款。
+  source: requirements.md:2
+  evidence_refs:
+  - ev_duplicate_req
+  acceptance:
+  - id: ac_unique
+    text: 相同订单号和金额的并发请求最多产生一条扣款记录
+    verification: test
+- id: req_money
+  text: 金额使用整数最小货币单位。
+  source: requirements.md:3
+  evidence_refs:
+  - ev_money_req
+  acceptance:
+  - id: ac_money
+    text: 订单金额用整数最小货币单位表示
+    verification: static
+- id: req_status
+  text: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。
+  source: requirements.md:4
+  evidence_refs:
+  - ev_status_req
+  acceptance:
+  - id: ac_status
+    text: 可按订单号查询状态，区分已受理、成功与拒绝
+    verification: test
+- id: req_conflict
+  text: 同一订单号携带不同金额时拒绝请求，保留原有结果。
+  source: requirements.md:5
+  evidence_refs:
+  - ev_conflict_req
+  acceptance:
+  - id: ac_conflict
+    text: 同一订单号携带不同金额时拒绝且保留原结果
+    verification: test
+decisions:
+- id: dec_async
+  text: 以持久化 pending 订单作为扣款事件，由独立消费者扫描；每笔订单只记录一个结果。
+assumptions: []
+limitations:
+- 异步消费者为设计方案，外部支付网关与跨进程崩溃恢复不在演示范围。

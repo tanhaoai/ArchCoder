@@ -18,17 +18,21 @@ def main(argv=None):
     q=sub.add_parser('init');q.add_argument('--mode',choices=ws.MODES,required=True);q.add_argument('--project')
     sub.add_parser('migrate')
     q=sub.add_parser('doctor');q.add_argument('--lock',action='store_true')
-    for name in ('render','snapshot','check','lock-presentation','review','package','browser-check'):
+    for name in ('name-sets','render','snapshot','check','lock-presentation','review','package','browser-check'):
         q=sub.add_parser(name);q.add_argument('--mode',choices=ws.MODES,required=True)
+        if name=='name-sets':
+            q.add_argument('--dependency-interfaces', action='store_true', help='List eligible dependencies in each container view')
         if name=='render':
             q.add_argument('--no-browser',action='store_true');q.add_argument('--only',action='append');q.add_argument('--force',action='store_true')
+            q.add_argument('--clean',action='store_true',help='Remove the selected mode’s owned build directory and regenerate every view from source')
         if name=='review':
             q.add_argument('--view',action='append',required=True);q.add_argument('--verdict',choices=['pass','fail'],required=True);q.add_argument('--note',required=True);q.add_argument('--preview',action='store_true')
     q=sub.add_parser('identity-map');q.add_argument('--mode',choices=ws.MODES,required=True);q.add_argument('--from',dest='old',required=True);q.add_argument('--to',action='append',required=True);q.add_argument('--reason',required=True)
     q=sub.add_parser('resolve-reference');q.add_argument('--mode',choices=ws.MODES,required=True);q.add_argument('--key',required=True)
-    for name in ('analysis-start','analysis-accept','coverage-check'):
+    for name in ('analysis-start','analysis-accept','coverage-check','update-plan'):
         q=sub.add_parser(name);q.add_argument('--mode',choices=ws.MODES,required=True)
         if name=='analysis-accept':q.add_argument('--note',required=True)
+        if name in ('analysis-start','update-plan'):q.add_argument('--strategy',choices=['auto','full','incremental'],default='auto')
     for name in ('status','refresh'):sub.add_parser(name)
     q=sub.add_parser('compare');q.add_argument('--target');q.add_argument('--actual');q.add_argument('--output')
     q=sub.add_parser('review-import');q.add_argument('file')
@@ -48,6 +52,17 @@ def main(argv=None):
     args=p.parse_args(argv);repo=Path(args.project_root).resolve()
     try:
         if args.command=='init':result=ws.init(repo,args.project,args.mode)
+        elif args.command=='name-sets':
+            from lib.authoring import load_manifest
+            from lib.common import read_yaml
+            from lib.view_directory import allowed_names, interface_names, CHILD_KINDS
+            root = ws.workspace(repo)/args.mode
+            entities = {e['id']: e for e in read_yaml(root/'model/architecture.yaml')['entities']}
+            views = load_manifest(root)['views']
+            if args.dependency_interfaces:
+                result = {v['id']: interface_names(v, entities) for v in views if v['kind'] == 'container'}
+            else:
+                result = {v['id']: allowed_names(v, entities) for v in views if v['kind'] in CHILD_KINDS}
         elif args.command=='extract':
             from lib.source_facts import refresh
             result=refresh(ws.workspace(repo)/args.mode,source=args.source,paths=args.path,language=args.language,dialect=args.dialect)
@@ -66,19 +81,22 @@ def main(argv=None):
             from lib.validation import validate_bundle
             author=ws.workspace(repo)/args.mode;model,manifest,errors=validate_bundle(author)
             if errors:raise ValueError('\n'.join(errors))
+            from lib.langgraph_view import source_manifest
+            manifest,_=source_manifest(author,model,manifest)
             records=catalog(author,model,manifest)
             if args.command=='identity-map':result=identities.register(author,records,args.old,args.to,args.reason)
             else:
                 targets=identities.resolve(identities.load(author),args.key)
                 if any(k not in records for k in targets):raise ValueError('Reference does not resolve to current records')
                 result={'key':args.key,'targets':targets,'choice_required':len(targets)>1}
-        elif args.command in ('analysis-start','analysis-accept','coverage-check'):
+        elif args.command in ('analysis-start','analysis-accept','coverage-check','update-plan'):
             from lib import analysis
             from lib.validation import validate_bundle
             root=ws.workspace(repo)/args.mode
-            if args.command=='analysis-start':
+            if args.command in ('analysis-start','update-plan'):
                 from lib.common import read_yaml
-                result=analysis.start(root,read_yaml(root/'model/architecture.yaml'))
+                operation=analysis.start if args.command=='analysis-start' else analysis.update_plan
+                result=operation(root,read_yaml(root/'model/architecture.yaml'),args.strategy)
             else:
                 model,manifest,errors=validate_bundle(root)
                 if errors:raise ValueError('\n'.join(errors))
@@ -94,7 +112,7 @@ def main(argv=None):
             path=ws.workspace(repo)/args.mode/'presentation.lock.yaml'
             if not (path.parent/'project.yaml').exists():raise ValueError('Initialize this mode first')
             write_yaml(path,presentation_lock());result={'locked':str(path)}
-        elif args.command=='render':result=ws.render(repo,args.mode,args.no_browser,args.only,args.force)
+        elif args.command=='render':result=ws.render(repo,args.mode,args.no_browser,args.only,args.force,clean=args.clean)
         elif args.command=='snapshot':
             base=ws.snapshot(repo,args.mode);result={'revision':base['revision'],'records':len(base['records'])}
         elif args.command in ('status','refresh'):result=getattr(ws,args.command)(repo)
@@ -133,6 +151,8 @@ def main(argv=None):
             from lib.validation import validate_bundle
             root=ws.workspace(repo)/args.mode;m,v,errors=validate_bundle(root)
             if errors:raise ValueError('\n'.join(errors))
+            from lib.langgraph_view import source_manifest
+            v,_=source_manifest(root,m,v)
             records=assign(ws.workspace(repo)/'references.json',m,catalog(root,m,v))
             result={'references':records}
         else:

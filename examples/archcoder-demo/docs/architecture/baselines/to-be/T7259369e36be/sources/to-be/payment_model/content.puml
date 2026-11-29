@@ -1,0 +1,7 @@
+@startuml
+package "$N_payment" as payment {
+class "$N_charge_impl" as charge_impl <<function>> {
+ consume_charge(order)
+}
+}
+@enduml

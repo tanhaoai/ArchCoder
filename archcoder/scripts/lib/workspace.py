@@ -11,7 +11,7 @@ from .common import read_yaml, write_yaml, write_json, digest, inside
 from .authoring import presentation_lock
 from .references import assign, catalog, sha
 from .validation import validate_bundle
-from . import code_reader, review_store, analysis, identities
+from . import code_reader, review_store, analysis, identities, langgraph_view
 from .evidence import locate
 
 MODES=('to-be','as-is')
@@ -119,10 +119,13 @@ def snapshot(repo,mode):
     if model['project']!=settings['project']:raise ValueError('Model project differs from workspace identity')
     if errors:raise ValueError('\n'.join(errors))
     receipt,analysis_report=analysis.verify(author,model,manifest)
+    manifest,report=langgraph_view.source_manifest(author,model,manifest,receipt['inventory'])
+    from .view_directory import manifest_directory
+    directory=manifest_directory(model, manifest)
     records=assign(root/'references.json',model,catalog(author,model,manifest))
     identity_map=identities.validate(author,records)
     fingerprint=input_hash(author)
-    revision=('T' if mode=='to-be' else 'A')+sha([fingerprint,records,'analysis-snapshot-v3'])[:12]
+    revision=('T' if mode=='to-be' else 'A')+sha([fingerprint,records,directory,'structural-name-sets-v1'])[:12]
     dest=root/'baselines'/mode/revision
     if not dest.exists():
         temp=dest.with_name(revision+'.tmp')
@@ -131,10 +134,12 @@ def snapshot(repo,mode):
         # Rebase using the final address, not the temporary directory's identity.
         rebase_sources(author,temp)
         base={'revision':revision,'mode':mode,'project':settings['project'],'input_hash':fingerprint,
-              'records':records,'identity_map':identity_map,'evidence':evidence_excerpt(author,model),'source_inventory':receipt['inventory'],'analysis':analysis_report,
-              'code_files':code_reader.capture(author,model,temp),
+              'directory':directory,'records':records,'identity_map':identity_map,'evidence':evidence_excerpt(author,model),'source_inventory':receipt['inventory'],'analysis':analysis_report,
+              'update':receipt.get('update',{}),'code_files':code_reader.capture(author,model,temp),
               'requirements':model.get('requirements',[]),'decisions':model.get('decisions',[]),'assumptions':model.get('assumptions',[]),'home':manifest['home'],
               'views':{v['id']:v for v in manifest['views']}}
+        if mode=='as-is':
+            base['langgraphs']=report
         if input_hash(author)!=fingerprint or validate_bundle(author)[2]:
             raise ValueError('Inputs changed during snapshot; inspect changes and retry')
         analysis.verify(author,model,manifest)
@@ -343,11 +348,19 @@ def import_feedback(repo,path):
 def build_path(repo,base):return Path(repo).resolve()/BUILD/base['mode']
 
 
-def render(repo,mode,no_browser=False,only=None,force=False):
+def render(repo,mode,no_browser=False,only=None,force=False,*,clean=False):
     import blueprints
     if mode not in MODES:raise ValueError('Choose as-is or to-be')
     previous_revision=config(repo)['latest'].get(mode)
     build=Path(repo).resolve()/BUILD/mode
+    if clean and only:
+        raise ValueError('--clean rebuilds the entire mode and cannot be combined with --only')
+    if build.resolve() != build or (build/'.archcoder-build').is_symlink():
+        raise ValueError('Refusing redirected build directory or marker')
+    marker = build/'.archcoder-build'
+    if clean and marker.exists() and (not marker.is_file() or
+            not re.fullmatch(r'[AT][a-f0-9]{12}', marker.read_text().strip())):
+        raise ValueError('Refusing unowned build directory')
     if build.exists() and any(build.iterdir()) and not (build/'.archcoder-build').exists():
         entries=[p for p in build.iterdir() if p.name!='.DS_Store']
         if not entries or any(not re.fullmatch(r'[TA][a-f0-9]{12}',p.name) or not (p/'.archcoder-build').is_file() or p.is_symlink() for p in entries):
@@ -355,8 +368,14 @@ def render(repo,mode,no_browser=False,only=None,force=False):
         # A prior failed generation may already have advanced the internal fingerprint.
         # These are only reusable caches; current source validation still runs below.
         legacy=max(entries,key=lambda p:(p.name==previous_revision,p.stat().st_mtime_ns))
-        shutil.copytree(legacy,build,dirs_exist_ok=True)
+        if not clean:
+            shutil.copytree(legacy,build,dirs_exist_ok=True)
     base=snapshot(repo,mode);source=workspace(repo)/'baselines'/mode/base['revision']
+    if clean:
+        from .delivery import discard_packaged_mode
+        discard_packaged_mode(build, mode)
+        if build.exists():
+            shutil.rmtree(build)
     build.mkdir(parents=True,exist_ok=True);(build/'.archcoder-build').write_text(base['revision'])
     old_manifest=json.loads((build/'build-manifest.json').read_text()) if (build/'build-manifest.json').exists() else {}
     # Replace authored inputs instead of retaining deleted source/view definitions.
@@ -370,9 +389,16 @@ def render(repo,mode,no_browser=False,only=None,force=False):
         unknown=set(only)-set(base['views'])
         if unknown:raise ValueError('Unknown view: '+str(sorted(unknown)))
         selected=list(dict.fromkeys([*only,*[vid for vid in base['views'] if not (build/'rendered'/f'{vid}.svg').exists()]]))
-    result=blueprints.render(SimpleNamespace(bundle=str(build),no_browser=no_browser,only=selected,force=force,theme=None))
+    result=blueprints.render(SimpleNamespace(bundle=str(build),no_browser=no_browser,only=selected,force=force or clean,theme=None))
     refresh(repo)
-    if not result.get('failed'):
+    # Retire the single-page reader produced by the earlier LangGraph extension.
+    legacy_page=inside(build,'langgraph.html')
+    if legacy_page.exists() and 'langgraph.html' in old_manifest.get('navigation_outputs',{}):
+        legacy_page.unlink()
+    manifest_path = build/'build-manifest.json'
+    records = json.loads(manifest_path.read_text()).get('views', {}) if manifest_path.is_file() else {}
+    complete = set(records) == set(base['views']) and all(v.get('render_status') == 'passed' for v in records.values())
+    if complete or not result.get('failed'):
         for vid,record in old_manifest.get('views',{}).items():
             if vid in base['views'] or vid in identities.retired_views(base):continue
             for name in [*record.get('outputs',{}),f'views/{vid}.html']:
@@ -382,6 +408,16 @@ def render(repo,mode,no_browser=False,only=None,force=False):
             if (page.stem not in base['views'] and page.stem not in identities.retired_views(base)) or page.stem==base['home']:page.unlink()
         for old in build.iterdir():
             if not old.is_symlink() and re.fullmatch(r'[TA][a-f0-9]{12}',old.name) and (old/'.archcoder-build').is_file():shutil.rmtree(old)
+    # Record the inputs of an entire published generation, independently of
+    # later accepted analysis or partial renders. Browser checks have their own status.
+    if not only and complete:
+        author = workspace(repo)/mode
+        if input_hash(author) != base['input_hash']:
+            raise ValueError('Inputs changed during rendering; update the diagrams again')
+        pending = build/'.archcoder-generation.pending'
+        write_json(pending, {'revision':base['revision'], 'inventory':base['source_inventory'],
+                             'inputs':analysis.authored_hashes(author)})
+        pending.replace(build/'.archcoder-generation.json')
     return {**result,'revision':base['revision'],'homepage':str(build/'index.html')}
 
 
@@ -413,9 +449,10 @@ def refresh(repo):
         decisions=read_yaml(root/'review-decisions.yaml').get('decisions',[]) if (root/'review-decisions.yaml').exists() else []
         context={'shared_decisions':decisions,'current':base,'current_stale':stale(repo,base),'pairs':comparisons,'opposite_versions':others,
                  'default_opposite':settings['latest'].get(opposite_mode),'feedback':feedback}
-        write_json(build/'archcoder-context.json',context)
         model,manifest,errors=validate_bundle(build,verify_evidence=False)
         if errors:raise ValueError('\n'.join(errors))
+        write_json(build/'archcoder-context.json',context)
+        manifest=langgraph_view.resolved(build,model,manifest)
         code_reader.publish(build,root/'baselines'/base['mode']/base['revision'],base)
         record=json.loads((build/'build-manifest.json').read_text())
         blueprints.write_index(build,model,manifest,record,load_tokens(build))
@@ -426,5 +463,7 @@ def status(repo):
     settings=config(repo);result={'project':settings['project'],'modes':{}}
     for mode,rev in settings['latest'].items():
         base=load_baseline(repo,mode,rev)
-        result['modes'][mode]={'revision':rev,'stale':stale(repo,base),'homepage':str(build_path(repo,base)/'index.html')}
+        result['modes'][mode]={'revision':rev,'stale':stale(repo,base),'homepage':str(build_path(repo,base)/'index.html'),
+                             'source_git':{key:row.get('git',{'state':'unrecorded'}) for key,row in base.get('source_inventory',{}).get('sources',{}).items()},
+                             'update':base.get('update',{})}
     return result

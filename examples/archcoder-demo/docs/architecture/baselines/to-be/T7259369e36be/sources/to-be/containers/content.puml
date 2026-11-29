@@ -1,0 +1,9 @@
+@startuml
+Person_Ext(caller, $N_caller, "提交订单或查询结果")
+System_Boundary(system, $N_system) {
+ Container(orders, $N_orders, "Python CLI", $D_orders)
+ ContainerDb(order_db, $N_order_db, "SQLite", $D_order_db)
+}
+R_submit()
+R_order_persistence()
+@enduml

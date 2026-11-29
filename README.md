@@ -4,9 +4,16 @@
 
 Use architecture diagrams to understand code, design changes, and review implementations. ArchCoder is a skill for coding agents. It turns source code and requirements into interactive diagrams and links diagram elements to their evidence.
 
-[Quick start](#quick-start) · [Order demo](#order-demo) · [Example prompts](#example-prompts) · [Installation and upgrades](#installation-and-upgrades)
+[What you can do](#what-you-can-do) · [Quick start](#quick-start) · [Order demo](#order-demo) · [Example prompts](#example-prompts) · [Installation and upgrades](#installation-and-upgrades)
 
 ![C4 container diagram showing the customer, Python CLI, and SQLite database](examples/archcoder-demo/docs/architecture/images/order-architecture.png)
+
+## What you can do
+
+- **Explore a system in layers.** Move from system context to containers, components, and code, with matching names in the directory and diagrams. Data models, behavior views, and deployment views have separate entries.
+- **Trace dependencies and execution.** Dependency interface views connect consuming components, operations, implementation code, and source evidence. LangGraph views identified from analyzed source show nodes, edges, and state information.
+- **Compare design and implementation.** View To-Be and As-Is side by side, trace differences to requirements, acceptance criteria, and code, and copy stable references to discuss changes with your agent.
+- **Update and share offline.** Regenerate everything or update from an accepted analysis baseline, record the analyzed source version, and export an offline package with pages and source evidence.
 
 ## Quick start
 
@@ -42,11 +49,15 @@ Select a component, message, or field to see its requirements or source evidence
 
 The demo uses a Python CLI and SQLite to submit orders, simulate successful and declined payments, look up status, and handle duplicate submissions. The As-Is implementation charges synchronously. The To-Be design acknowledges the order first and leaves charging to a consumer. The screenshots show the demo in Chinese. [Run the demo and generate its pages (Chinese)](examples/archcoder-demo/docs/architecture/README.md)
 
+### Drill from system to code
+
+Open 「订单系统」 (Order system) from the system context to see the Python CLI and SQLite containers, then open 「订单应用」 (Order application) to inspect submission and payment components. Expand a component to reach its code view, or open 「订单数据库」 (Order database) to inspect its data model. The sidebar keeps the same subject names across levels.
+
 ### Compare target and implementation
 
 Open the checkout sequence diagram and select the payment timing difference. The reader shows the target event and current call side by side, with the relevant requirements and source evidence.
 
-![Checkout sequence diagrams showing the asynchronous design, synchronous implementation, and selected payment difference](examples/archcoder-demo/docs/architecture/images/order-comparison.png)
+![Checkout sequence diagrams showing the asynchronous design, synchronous implementation, and payment differences marked on the implementation](examples/archcoder-demo/docs/architecture/images/order-comparison.png)
 
 ### Explore the data model
 
@@ -85,6 +96,24 @@ Update the As-Is diagrams from the latest source and compare them with To-Be.
 Flag deviations and places where evidence is missing. Show the relevant requirements,
 acceptance criteria, and source when I select an element. Send links to the pages.
 ```
+
+**Choose full or incremental updates**
+
+```text
+Use ArchCoder to incrementally update the diagrams from the saved analysis baseline.
+Inspect subsequent Git commits and current uncommitted changes, then update affected views.
+```
+
+```text
+Use ArchCoder to regenerate all architecture diagrams from the current source.
+Perform a full scoped analysis and force every view to render again.
+```
+
+Explicit regeneration takes precedence over caching; explicit incremental updates reuse
+an accepted source inventory when possible. Git is optional. The reader's **源码版本**
+section records the analyzed commit, branch and scoped dirty state when available.
+Without usable Git history, updates compare file snapshots. Missing analysis baselines
+or a changed analysis scope require full analysis and are reported as such.
 
 **Share an offline copy**
 

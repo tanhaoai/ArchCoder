@@ -14,31 +14,86 @@ function details(id,save=true){const e=data.entities[id];if(!e)return;selected=i
 
  function internalViews(id){
   const owner=data.entities[id]?.instance_of||id;
-  return Object.values(data.views).filter(v=>v.id!==current&&v.focus_entity===owner&&['component','class'].includes(v.kind));
+  const targets=data.drill_targets?.[current]?.[owner];
+  if(targets)return targets.map(key=>data.views[key]);
+  return Object.values(data.views).filter(v=>v.id!==current&&(v.parent_entity ? v.parent_view===current&&v.parent_entity===owner : v.focus_entity===owner&&(['component','class'].includes(v.kind)||(v.kind==='langgraph'&&v.parent_view===current))));
  }
  function entryView(id){
   if(current!==data.home||id!==data.entry)return null;
-  return (data.entities[id]?.views||[]).find(v=>data.views[v]?.kind==='container')||null;
+  const candidates=(data.entities[id]?.views||[]).map(key=>data.views[key]).filter(v=>v?.kind==='container');
+  const bound=candidates.find(v=>v.parent_view===current&&v.parent_entity===id);
+  if(bound)return bound.id;
+  const legacy=candidates.filter(v=>!v.parent_view&&!v.parent_entity);
+  return legacy.length===1?legacy[0].id:null;
  }
  function canEnter(id){return internalViews(id).length>0||entryView(id)!==null;}
+ function targetDescription(views){
+  if(views.some(view=>view.dependency_interfaces?.length)){
+   return views.some(view=>view.kind==='er')?'项目接口与数据模型':'项目使用的接口';
+  }
+  if(views.length&&views.every(view=>view.kind==='er'))return '数据模型';
+  if(views.length&&views.every(view=>view.kind==='class'))return '代码实现';
+  return '内部结构';
+ }
  function markEntry(n){
   const id=n.dataset.entityId,active=canEnter(id);
-  n.classList.toggle('drillable-entity',active);n.classList.toggle('leaf-entity',!active);
-  n.setAttribute('aria-label',(data.entities[id]?.name||id)+(active?'：可进入内部结构':'：无下一级视图'));
-  if(!active){if(data.workflow){n.setAttribute('tabindex','0');n.setAttribute('role','button');if(n.tagName==='BUTTON')n.disabled=false;}else{n.removeAttribute('tabindex');n.removeAttribute('role');if(n.tagName==='BUTTON')n.disabled=true;}return;}
+  const targetType=targetDescription(internalViews(id));
+  const tableDetails=data.views[current]?.kind==='er'&&data.workflow?.current?.records?.['entity:'+id]?.semantic?.data_model;
+  n.classList.toggle('drillable-entity',active);n.classList.toggle('leaf-entity',!active&&!tableDetails);
+  if(tableDetails&&!active){
+   n.setAttribute('tabindex','0');n.setAttribute('role','button');n.setAttribute('aria-label','查看完整字段');
+   return;
+  }
+  n.setAttribute('aria-label',(data.entities[id]?.name||id)+(active?'：可进入'+targetType:'：无下一级视图'));
+  if(!active){
+   n.setAttribute('aria-disabled','true');n.removeAttribute('tabindex');n.removeAttribute('role');
+   if(n.tagName==='BUTTON')n.disabled=true;
+   return;
+  }
   n.setAttribute('tabindex','0');n.setAttribute('role','button');
   if(!n.ownerSVGElement||n.querySelector('.drill-badge'))return;
   const box=n.getBBox();if(!box.width||!box.height)return;
   const ns='http://www.w3.org/2000/svg',badge=document.createElementNS(ns,'g');
   badge.setAttribute('class','drill-badge');badge.setAttribute('role','button');badge.setAttribute('tabindex','0');
-  badge.setAttribute('aria-label','进入 '+(data.entities[id]?.name||id)+' 的内部结构');
-  const title=document.createElementNS(ns,'title');title.textContent='点击箭头或双击元素查看内部结构';badge.append(title);
+  badge.setAttribute('aria-label','进入 '+(data.entities[id]?.name||id)+' 的'+targetType);
+  const title=document.createElementNS(ns,'title');title.textContent='点击箭头或双击元素查看'+targetType;badge.append(title);
   badge.setAttribute('transform',`translate(${box.x+box.width-11} ${box.y+11})`);
   const tile=document.createElementNS(ns,'rect');for(const [key,value] of Object.entries({x:-8,y:-8,width:16,height:16,rx:4}))tile.setAttribute(key,value);badge.append(tile);
   const arrow=document.createElementNS(ns,'path');arrow.setAttribute('d','M -2 -4 L 2 0 L -2 4');badge.append(arrow);n.append(badge);
  }
  const embedded=new URLSearchParams(location.search).get('embedded')==='1';
  document.body.classList.toggle('embedded',embedded);
+ if(embedded){
+  for(const link of document.querySelectorAll('.interface-code-link')){
+   const url=new URL(link.href);
+   url.searchParams.set('embedded','1');
+   link.href=url.href;
+  }
+ }
+ // Carry the directory position on the link itself so offline file pages work
+ // even when different files cannot share browser storage.
+ const sidebar=document.querySelector('.layout > nav');
+ if(sidebar&&!embedded){
+  const rememberOffset=event=>{
+   const link=event.target.closest('a[href]');
+   if(!link)return;
+   const url=new URL(link.href);
+   url.searchParams.set('navScroll',String(sidebar.scrollTop));
+   link.href=url.href;
+  };
+  sidebar.addEventListener('click',rememberOffset);
+  sidebar.addEventListener('auxclick',rememberOffset);
+  addEventListener('pageshow',event=>{
+   if(event.persisted)return;
+   const offset=Number(new URLSearchParams(location.search).get('navScroll'));
+   if(!Number.isFinite(offset)||offset<=0)return;
+   // A mobile directory may first become visible when the reader opens it.
+   const observer=new ResizeObserver(()=>{
+    if(sidebar.clientHeight){sidebar.scrollTop=offset;observer.disconnect();}
+   });
+   observer.observe(sidebar);
+  });
+ }
  function closeDrill(){
   if($('drilldown').open)$('drilldown').close();
   $('drill-items').replaceChildren();
@@ -49,12 +104,16 @@ function details(id,save=true){const e=data.entities[id];if(!e)return;selected=i
   const hash=new URLSearchParams({entity:id,from_view:current,from_entity:id});
   if(embedded){location.href=linkFor(views[0].id)+'?embedded=1#'+hash;return;}
   if(save){const u=new URL(location.href);u.hash=new URLSearchParams({drill:id});history.pushState({},'',u);}
-  $('drill-title').textContent=data.entities[id].name+' · 内部结构';
+  const targetType=targetDescription(views);
+  $('drill-title').textContent=data.entities[id].name+' · '+targetType;
   const list=$('drill-items');list.replaceChildren();
   const tabs=el('div','',list);tabs.className='drill-tabs';
-  const frame=el('iframe','',list);frame.title=data.entities[id].name+' 内部架构图';
+  const frame=el('iframe','',list);frame.title=data.entities[id].name+' '+targetType;
   function openView(v){frame.src=linkFor(v.id)+'?embedded=1#'+hash;$('drill-expand').href=linkFor(v.id)+'#'+hash;}
-  if(views.length>1)for(const v of views)el('button',v.title,tabs).onclick=()=>openView(v);
+  if(views.length>1)for(const v of views){
+   const sharedTitle=views.some(other=>other.id!==v.id&&other.title===v.title);
+   el('button',sharedTitle&&v.scope?v.scope:v.title,tabs).onclick=()=>openView(v);
+  }
   openView(views[0]);
   if(!$('drilldown').open)$('drilldown').showModal();
  }
@@ -92,7 +151,7 @@ function details(id,save=true){const e=data.entities[id];if(!e)return;selected=i
  }
  document.querySelectorAll('[data-entity-id]').forEach(n=>{
   const actionable=canEnter(n.dataset.entityId);markEntry(n);
-  if(!actionable&&!data.workflow){n.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();});n.classList.add('leaf-entity');n.removeAttribute('tabindex');n.removeAttribute('role');if(n.tagName==='BUTTON')n.disabled=true;return;}
+  if(!actionable)return;
   n.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();if(data.workflow&&!ev.target.closest('.drill-badge'))details(n.dataset.entityId);else activate(n);});
   n.addEventListener('dblclick',ev=>{if(!actionable||document.body.classList.contains('ac-paired-frame'))return;ev.preventDefault();ev.stopPropagation();activate(n);});
   n.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();if(data.workflow&&!ev.target.closest('.drill-badge'))details(n.dataset.entityId);else activate(n);}});

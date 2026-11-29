@@ -169,6 +169,7 @@ diagram_assessments:
     - persistence
     view_refs:
     - order_model
+    - payment_model
   sequence:
     decision: required
     question: 核心场景如何从入口完成，失败与异步交互怎样处理？

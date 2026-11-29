@@ -138,7 +138,10 @@ class ReaderInteractionTests(unittest.TestCase):
                 frame.locator('.light-diagram .ac-selected').first.wait_for(state='visible')
                 old_url=page.url
                 previous_box=frame.locator('.light-diagram svg').get_attribute('viewBox')
-                page.locator(f'[data-locate="{mode}"]').click()
+                # The detail drawer overlays the right pane; keyboard activation
+                # keeps the selection open while exercising both locate controls.
+                page.locator(f'[data-locate="{mode}"]').focus()
+                page.locator(f'[data-locate="{mode}"]').press('Enter')
                 self.assertEqual(page.url,old_url,'Locate must stay inside the comparison')
                 page.locator(f'.ac-pair-cell[data-mode="{mode}"] iframe').element_handle().content_frame().wait_for_function('(before)=>document.querySelector(".light-diagram svg").getAttribute("viewBox")!==before',arg=previous_box)
             comparison_url=page.url
@@ -159,7 +162,8 @@ class ReaderInteractionTests(unittest.TestCase):
             self.assertEqual(packet['target_revision'],settings['latest']['to-be'])
             before_click=page.url
             actual_frame=page.frame_locator('.ac-pair-cell[data-mode="as-is"] iframe')
-            actual_frame.locator('.light-diagram [data-ref-key="local:checkout:send"]').first.click()
+            selected_message=actual_frame.locator('.light-diagram [data-ref-key="local:checkout:send"]').first
+            selected_message.focus();selected_message.press('Enter')
             self.assertEqual(page.url,before_click,'Clicking a pane element must not navigate away')
 
             self.assertTrue(packet['difference_id'])
@@ -178,10 +182,20 @@ class ReaderInteractionTests(unittest.TestCase):
             page.locator('nav a[href*="order_model.html"]').click()
             self.assertTrue(page.locator('#ac-compare').is_checked())
             page.locator('#ac-compare').uncheck()
+            canvas=page.locator('main > .diagram')
+            page.get_by_role('button',name='放大',exact=True).click()
+            def viewport():
+                return canvas.evaluate("e=>[e.clientWidth,e.clientHeight,e.querySelector('.light-diagram svg').getAttribute('viewBox')]")
+            initial=viewport()
             page.locator('#search').fill('订单')
             self.assertTrue(page.locator('aside').is_visible())
+            drawer=page.locator('aside')
+            self.assertEqual(drawer.evaluate('e=>getComputedStyle(e).position'),'fixed')
+            self.assertAlmostEqual(drawer.bounding_box()['width'],1440*0.36,delta=1)
+            self.assertEqual(viewport(),initial)
             page.locator('#search').fill('')
             self.assertFalse(page.locator('aside').is_visible())
+            self.assertEqual(viewport(),initial)
             for width in (390,820,1440):
                 page.set_viewport_size({'width':width,'height':900})
                 self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))

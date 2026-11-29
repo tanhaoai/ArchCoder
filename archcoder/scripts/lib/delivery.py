@@ -69,6 +69,23 @@ def browser_check(build):
     return report
 
 
+def discard_packaged_mode(build, mode):
+    """A combined offline archive containing the old mode is stale after a clean."""
+    archive = build.parent/'dist'/'archcoder.zip'
+    if archive.resolve() != archive or not archive.is_file():
+        return
+    try:
+        with zipfile.ZipFile(archive) as bundle:
+            if f'{mode}/.archcoder-build' not in bundle.namelist() or 'README.txt' not in bundle.namelist():
+                return
+            with bundle.open('README.txt') as readme:
+                owned = readme.readline(28).rstrip() == b'ArchCoder offline diagrams'
+    except zipfile.BadZipFile:
+        return
+    if owned:
+        archive.unlink()
+
+
 def package_workspace(repo):
     """Package only the current two modes; Git manages history."""
     import blueprints

@@ -1,0 +1,5 @@
+@startuml
+Person_Ext(caller, $N_caller, "提交订单或查询结果")
+System(system, $N_system, $D_system)
+R_use_system()
+@enduml

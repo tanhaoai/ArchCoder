@@ -7,16 +7,26 @@ import re
 from pathlib import Path
 from .common import SKILL, inside, output, read_yaml, write_yaml, digest, is_c4
 
-TYPE_NAMES={'context':'系统上下文图','container':'容器图','deployment':'部署图','landscape':'系统全景图','dynamic':'动态图','component':'组件图','sequence':'时序图','activity':'活动图','state':'状态机图','er':'数据模型图','class':'类图','data-flow':'数据流图'}
+TYPE_NAMES={'langgraph':'LangGraph 执行图','context':'系统上下文图','container':'容器图','deployment':'部署图','landscape':'系统全景图','dynamic':'动态图','component':'组件图','sequence':'时序图','activity':'活动图','state':'状态机图','er':'数据模型图','class':'类图','data-flow':'数据流图'}
 GRAPH_KINDS={'landscape','dynamic','context','container','deployment','component','state','er','class'}
 LAYOUT_LINE=re.compile(r'^(?:left to right direction|top to bottom direction|LAYOUT_LEFT_RIGHT\(\)|LAYOUT_TOP_DOWN\(\)|skinparam (?:nodesep|ranksep) \d+)\s*$',re.M)
 
+def topic(model,view):
+    if view.get('description_name'):
+        return view['description_name']
+    # Earlier manifests stored the complete generated heading in the title field.
+    name = view['title']
+    kind = TYPE_NAMES[view['kind']]
+    for project in filter(None, (model.get('short_name'), model.get('project'))):
+        prefix = f"{project} · {kind} · "
+        if name.startswith(prefix):
+            return name[len(prefix):]
+    return name.removeprefix(f"{kind} · ")
+
+
 def title(model,view):
-    short=model.get('short_name',model['project'])
-    name=view.get('description_name',view.get('title',''))
-    if not view.get('description_name'):
-        name=re.sub(r'^'+re.escape(short)+r'\s*[·/：:]\s*','',name)
-    return f"{short} · {TYPE_NAMES[view['kind']]} · {name}"
+    return f"{TYPE_NAMES[view['kind']]} · {topic(model,view)}"
+
 
 def load_manifest(root):
     project=inside(root,'project.yaml')
@@ -114,7 +124,7 @@ def migrate(root):
             source=re.sub(r'\n{3,}','\n\n',source)
             new_source=folder+'/content.puml';output(root,new_source).write_text(source)
         v['source']=new_source;v['layout_source']=folder+'/layout.yaml'
-        old_title=v['title'];short=model.get('short_name',model['project'])
+        old_title=topic(model,v);short=model.get('short_name',model['project'])
         name=re.sub(r'^'+re.escape(short)+r'\s*[·/：:]\s*','',old_title)
         v['description_name']=name if name!=TYPE_NAMES[v['kind']] else '系统边界与外部交互'
         v.pop('title',None);v.pop('status',None)

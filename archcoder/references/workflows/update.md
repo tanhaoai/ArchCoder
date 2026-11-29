@@ -1,5 +1,26 @@
 # Incremental and mixed updates
 
+## Choose the requested update mode
+
+The user's explicit choice takes precedence over reuse opportunities:
+
+- **Regenerate / 重新生成**: `analysis-start --mode MODE --strategy full`, inspect the
+  full declared scope and all required diagram kinds, accept the new analysis, then
+  `render --mode MODE --clean` without `--only`. Reusing concept IDs is allowed;
+  skipping inspection or rendering because hashes match is not.
+- **Incremental / 增量更新**: first run `update-plan --mode MODE --strategy incremental`
+  and inspect its JSON, then `analysis-start --mode MODE --strategy incremental`.
+- **Update, unspecified**: use `--strategy auto`; an accepted scoped inventory permits
+  incremental inspection. A missing/invalid inventory or changed source scope requires
+  full analysis. Explain that fallback when incremental work was explicitly requested.
+
+`update-plan` is read-only. It reports content changes, directly affected evidence IDs,
+optional subsequent commits and rename hints, and required rendering arguments. It
+neither authors architectural facts nor computes all indirect contract consumers. Git
+history may be unavailable (no Git, unborn HEAD, missing commit, shallow/rebased history);
+use inventory comparison in those cases. An old receipt without Git metadata can still
+support content-based incremental inspection. Git metadata alone never proves freshness.
+
 ## Find affected facts
 
 Read the previous model, view manifest and analysis baseline. Follow
@@ -56,3 +77,6 @@ For mixed work, maintain both editable modes independently. Preserve shared conc
 identity is known; record one-to-many/many-to-one correspondence in pair reviews. Either mode
 may be created first. Render the changed mode into a new baseline and recheck its comparisons;
 never overwrite the saved target with observed implementation. See [review](review.md).
+
+For a clean regeneration, `render --mode MODE --clean` validates the inputs and removes the owned build for that mode before drawing. For an update, review `architecture_changes` and source `changes` in `update-plan` against the last full set of published diagrams. Commit history supplements file hashes, including uncommitted documents. Render without `--clean` or `--force` to reuse verified, matching artifacts.
+A clean build also retires the generated offline ZIP if it contains that mode. Use `package` after delivery checks to export the new result.

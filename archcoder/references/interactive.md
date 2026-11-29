@@ -31,8 +31,18 @@ checks. Failed browser launch remains a failed acceptance condition.
 
 Desktop details occupy a sticky right grid column; never a fixed overlay. Closing
 selection restores the overview. Narrow screens place details below the main canvas.
-The sidebar is the sole complete view catalog; omit duplicate homepage browse cards.
-All titles use project abbreviation + kind label + description_name.
+The sidebar lists diagrams by destination level. 系统级 opens 系统上下文 (系统全景 for a landscape);
+容器级 opens 容器图. Use the full scoped title and question as the link tooltip. Under 组件级,
+list each depicted container by its registered name and open its component block diagram.
+Under 代码级, list components by name and open their class/code view.
+Under LangGraph 图, link directly to every detected graph using its subject alone. Group alternate projections
+of one subject and expose them on its page. Keep the page heading “diagram kind · topic”.
+All code entries open a real implementation diagram. A gray component-level row is reserved
+for a container actually drawn in a container view with ownership traced to a registered
+external system. The compiler omits internal gaps in a partial directory and lists them under
+范围、限制与待确认事项. External subjects do not enter the parent's structural name set. Carry the current sidebar offset
+across navigation, including offline pages and collapsed mobile directories.
+Open entity and source details in a right-edge overlay drawer. Selecting or closing details must preserve the canvas dimensions, pan and zoom. Respect reduced-motion preferences.
 
 Each selected view has one canvas and one SVG per theme. Logical container and
 per-environment deployment views have independent navigation targets with shared
@@ -41,16 +51,35 @@ entity identity. No special page composition or pairing fields are required.
 Container activation opens the component diagram scoped to that container in a dialog,
 not a list of components. Component activation drills into its registered internal code
 view. Declare focus_entity on component/class views; mere entity presence is not ownership.
-In legacy bundles leaf nodes without an internal view are inert; ArchCoder workspaces keep them selectable for reference and feedback. The popup embeds only the diagram canvas; page headings, breadcrumbs, sidebar,
+Leaf nodes remain available through search and the reference index. The popup embeds only the diagram canvas; page headings, breadcrumbs, sidebar,
 details and toolbars are hidden. Its compact header provides Back/Forward, Close
 and an expand link to the currently displayed full page, including after further
 drilldown. Multiple scoped views appear as diagram tabs.
 
-Sidebar order is container level → component level → code level, with diagram kinds
-grouped within each level. Container/deployment views lead the container level; component
-views lead the component level; class views lead the code level. ER/data-flow and scenario
-views follow their actual scope, inheriting the parent level unless navigation_level
-explicitly records a different scope. Do not group all sequence or ER views globally.
+### Classification and entry
+
+Keep a consistent heading color for each sidebar group in light and dark themes. Bind
+colors to group IDs so the palette stays stable when a project omits a group.
+
+Run `name-sets --mode as-is|to-be` before authoring a drill-down. It reads model
+IDs, ownership and the elements depicted in each parent view. The same selection
+runs before drawing or publishing. A C4 parent/child pair follows context → container
+→ component → code. Choose the child by ID. Both ends display the registered name.
+A database or file store remains a container in the diagram. Its chevron opens the
+registered interface view when available, as well as the 数据模型 showing records owned by that store. The 数据模型 group links to the
+same pages by data domain. Keep the 组件级 links for actual component block diagrams. Showing a subject in the directory never
+changes the entity type. An element reference in a parent drawing is not a child view.
+
+Behavior diagrams have a separate directory group. Their reported participant
+level can still describe the contents. A LangGraph with a uniquely evidenced
+component or code owner uses that parent's name set. Both bound graphs and unresolved builders appear in the independent LangGraph 图 group.
+
+For a data model, name the represented domain or relationship (访问控制与外部来源,
+资料与记忆映射). For a deployment, combine environment or site with its topology
+(本地开发拓扑, 生产集群拓扑). A subject can span several entities. Put questions,
+procedures, examples and lists of individual tables or hosts in the description.
+The compiler catches empty, generic and question-form titles. Review the remaining
+word choices for accuracy against the actual records, nodes and deployment scope.
 
 ## Visible entry affordance
 
@@ -58,7 +87,7 @@ Derive clickability and its style from the same exact scoped destination lookup.
 Use a small inset chevron on a quiet rounded tile (no circular badge or glow),
 with stronger contrast on hover and a distinct keyboard focus. Show it only when a
 real internal view exists (or the context entry has a container destination).
-Leaf nodes have no drill badge; ArchCoder workspaces still allow selection and feedback. Preserve their architecture content.
+On the diagram canvas, subjects without an expansion are gray and inert for mouse and keyboard in both themes. An ER table with registered full field details has a real expansion and stays interactive. Keep their facts accessible from the reference index.
 Explain the badge on full and embedded canvases. Badges belong to the HTML UI,
 not the exported C4/UML notation; preserve text without underlines.
 
@@ -74,7 +103,7 @@ write canonical sources or alter standalone SVG exports.
 ## ArchCoder v4 reader
 
 For workspace pages, read [element addresses](element-addresses.md) and
-[review workflow](workflows/review.md). Clicking an element selects its evidence and reference;
+[review workflow](workflows/review.md). Clicking an enabled element selects its evidence and reference;
 clicking the separate chevron or double-clicking a drillable element drills down.
 Comparison panes keep element selection local and disable drilldown. Display short view references in navigation.
 Comparison is an optional layer in each To-Be/As-Is page, not a separate page. Pair identity
@@ -90,3 +119,21 @@ on narrow canvases reserve space above the drawing. Keep zoom/pan coordinates re
 to the remaining drawing area. Legend clicks, scrolling and text selection must not
 trigger diagram selection, panning or zoom. Each comparison pane has its own legend.
 Standalone SVG/PNG exports retain the native legend.
+
+
+### Dependency interface views
+
+Use a component view for the project's use of a depicted dependency container.
+The compiler appends the literal suffix `-接口` to the registered container name.
+Set `parent_view` to the container diagram and both `parent_entity` and `focus_entity`
+to the dependency. This also applies to a system-owned logical database or file
+store implemented on external technology. Preserve its existing parent and data models.
+
+Populate `dependency_interfaces` with source-backed operations. Each item has
+`consumer` (a first-party component), `operation` (the API or protocol call and its
+purpose), `code_view` (that consumer's class/code diagram), `code_entity` (the
+implementation drawn there), and `evidence_refs` included in the view. Draw the
+dependency and its consumers as peers, with the evidenced usage relationships.
+The page shows the dependency's registered technology and responsibility, links
+each operation to the selected code entity and cites the call site. For a dependency
+with no evidenced consumer code, retain the existing availability rules.

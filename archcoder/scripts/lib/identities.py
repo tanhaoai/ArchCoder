@@ -57,9 +57,9 @@ def retired_views(base):
 
 
 def publish(build,base):
-    from jinja2 import Environment
+    from jinja2 import Environment, FileSystemLoader
     from urllib.parse import urlencode
-    from .common import output
+    from .common import SKILL, output
     pages=[]
     for old,items in retired_views(base).items():
         links=[]
@@ -68,6 +68,7 @@ def publish(build,base):
                 rec=base['records'][target];view=rec['views'][0]
                 href=('../index.html' if view==base['home'] else view+'.html')+'#'+urlencode({'ref':target})
                 links.append({'label':rec['label'],'reason':entry['reason'],'href':href})
-        content=Environment(autoescape=True).from_string('''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>图位置已调整</title><body><h1>原图位置已调整</h1><p>请选择当前对应位置；拆分后的图保留多个入口。</p><ul>{% for link in links %}<li><a href="{{link.href}}">{{link.label}}</a> · {{link.reason}}</li>{% endfor %}</ul></body></html>''').render(links=links)
+        env=Environment(loader=FileSystemLoader(SKILL/'assets/templates/html'),autoescape=True)
+        content=env.get_template('retired.html.j2').render(project=base['project'],links=links)
         rel='views/'+old+'.html';output(build,rel).write_text(content);pages.append(rel)
     return pages

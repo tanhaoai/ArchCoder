@@ -1,0 +1,4628 @@
+{
+  "revision": "A87a0b436a7a5",
+  "mode": "as-is",
+  "project": "订单示例",
+  "input_hash": "1e5053b8e13d506f983b48b163f0a3ab47f235fd4dc570341bd3be1c7bff0578",
+  "directory": {
+    "name_sets": {
+      "overview": {
+        "system": "订单系统"
+      },
+      "containers": {
+        "orders": "订单应用",
+        "order_db": "订单数据库"
+      },
+      "components": {
+        "submission": "orders.py",
+        "payment": "扣款处理"
+      },
+      "checkout": {},
+      "order_model": {
+        "order": "Order"
+      },
+      "order_data": {},
+      "order_lifecycle": {},
+      "payment_model": {
+        "charge_impl": "charge"
+      }
+    },
+    "groups": [
+      {
+        "id": "system",
+        "title": "系统级",
+        "views": [
+          "overview"
+        ],
+        "entries": [
+          {
+            "label": "系统上下文",
+            "targets": [
+              "overview"
+            ],
+            "view": "overview"
+          }
+        ]
+      },
+      {
+        "id": "container",
+        "title": "容器级",
+        "views": [
+          "containers"
+        ],
+        "entries": [
+          {
+            "label": "容器图",
+            "targets": [
+              "containers"
+            ],
+            "view": "containers"
+          }
+        ]
+      },
+      {
+        "id": "component",
+        "title": "组件级",
+        "views": [
+          "components"
+        ],
+        "entries": [
+          {
+            "entity": "orders",
+            "label": "订单应用",
+            "targets": [
+              "components"
+            ],
+            "view": "components"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "title": "代码级",
+        "views": [
+          "order_model",
+          "payment_model"
+        ],
+        "entries": [
+          {
+            "entity": "submission",
+            "label": "orders.py",
+            "targets": [
+              "order_model"
+            ],
+            "view": "order_model"
+          },
+          {
+            "entity": "payment",
+            "label": "扣款处理",
+            "targets": [
+              "payment_model"
+            ],
+            "view": "payment_model"
+          }
+        ]
+      },
+      {
+        "id": "langgraph",
+        "title": "LangGraph 图",
+        "views": [],
+        "entries": []
+      },
+      {
+        "id": "behavior",
+        "title": "行为视图",
+        "views": [
+          "checkout",
+          "order_lifecycle"
+        ],
+        "entries": [
+          {
+            "label": "提交与扣款",
+            "targets": [
+              "checkout"
+            ],
+            "view": "checkout"
+          },
+          {
+            "label": "订单状态流转",
+            "targets": [
+              "order_lifecycle"
+            ],
+            "view": "order_lifecycle"
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "title": "数据模型",
+        "views": [
+          "order_data"
+        ],
+        "entries": [
+          {
+            "label": "订单与扣款记录",
+            "targets": [
+              "order_data"
+            ],
+            "view": "order_data"
+          }
+        ]
+      },
+      {
+        "id": "deployment",
+        "title": "部署视图",
+        "views": [],
+        "entries": []
+      },
+      {
+        "id": "unclassified",
+        "title": "层级待判定",
+        "views": [],
+        "entries": []
+      }
+    ],
+    "drill_targets": {
+      "containers": {
+        "orders": [
+          "components"
+        ],
+        "order_db": [
+          "order_data"
+        ]
+      },
+      "components": {
+        "submission": [
+          "order_model"
+        ],
+        "payment": [
+          "payment_model"
+        ]
+      }
+    },
+    "decomposition_scope": {
+      "systems": [
+        "system"
+      ]
+    },
+    "decomposition_gaps": []
+  },
+  "records": {
+    "entity:caller": {
+      "key": "entity:caller",
+      "id": "caller",
+      "kind": "entity",
+      "label": "用户",
+      "views": [
+        "overview",
+        "containers",
+        "checkout"
+      ],
+      "semantic": {
+        "name": "用户",
+        "kind": "external",
+        "responsibility": "提交订单、重复请求或按订单号查询"
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_async"
+      ],
+      "evidence_refs": [
+        "ev_submit"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E01"
+    },
+    "entity:system": {
+      "key": "entity:system",
+      "id": "system",
+      "kind": "entity",
+      "label": "订单系统",
+      "views": [
+        "overview",
+        "containers"
+      ],
+      "semantic": {
+        "name": "订单系统",
+        "kind": "system",
+        "responsibility": "接收订单、处理扣款并保存可查询的订单结果"
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_status",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_fact_0c18c6debaafbde6eca3b7df",
+        "ev_cli"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E09"
+    },
+    "entity:orders": {
+      "key": "entity:orders",
+      "id": "orders",
+      "kind": "entity",
+      "label": "订单应用",
+      "views": [
+        "containers",
+        "components",
+        "checkout"
+      ],
+      "semantic": {
+        "name": "订单应用",
+        "kind": "container",
+        "responsibility": "串行化重复提交并查询最终状态",
+        "parent": "system"
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_status",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_fact_0c18c6debaafbde6eca3b7df",
+        "ev_cli"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E02"
+    },
+    "entity:payment": {
+      "key": "entity:payment",
+      "id": "payment",
+      "kind": "entity",
+      "label": "扣款处理",
+      "views": [
+        "components",
+        "checkout",
+        "payment_model"
+      ],
+      "semantic": {
+        "name": "扣款处理",
+        "kind": "component",
+        "responsibility": "同步返回模拟扣款金额",
+        "parent": "orders"
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_async"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_fact_1cdf565d6e3f654c88de2f96",
+        "ev_charge"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E03"
+    },
+    "entity:submission": {
+      "key": "entity:submission",
+      "id": "submission",
+      "kind": "entity",
+      "label": "orders.py",
+      "views": [
+        "components",
+        "order_model"
+      ],
+      "semantic": {
+        "name": "orders.py",
+        "kind": "component",
+        "responsibility": "校验参数并在 SQLite 事务内完成扣款和状态写入",
+        "parent": "orders",
+        "code_model": {
+          "declaration": {
+            "kind": "module",
+            "symbol": "<module>",
+            "properties": {
+              "declaration_kind": "module",
+              "language": "python"
+            }
+          },
+          "members": [
+            {
+              "kind": "function",
+              "symbol": "charge",
+              "properties": {
+                "signature": "charge(order: Order, *, decline: bool=False) -> int",
+                "async": false,
+                "returns": "int",
+                "parameters": [
+                  {
+                    "name": "order",
+                    "kind": "positional-or-keyword",
+                    "annotation": "Order",
+                    "default": ""
+                  },
+                  {
+                    "name": "decline",
+                    "kind": "keyword-only",
+                    "annotation": "bool",
+                    "default": "False"
+                  }
+                ],
+                "decorators": []
+              }
+            },
+            {
+              "kind": "function",
+              "symbol": "lookup",
+              "properties": {
+                "signature": "lookup(connection: sqlite3.Connection, order_id: str) -> dict | None",
+                "async": false,
+                "returns": "dict | None",
+                "parameters": [
+                  {
+                    "name": "connection",
+                    "kind": "positional-or-keyword",
+                    "annotation": "sqlite3.Connection",
+                    "default": ""
+                  },
+                  {
+                    "name": "order_id",
+                    "kind": "positional-or-keyword",
+                    "annotation": "str",
+                    "default": ""
+                  }
+                ],
+                "decorators": []
+              }
+            },
+            {
+              "kind": "function",
+              "symbol": "submit",
+              "properties": {
+                "signature": "submit(order: Order, database: Path, *, decline: bool=False) -> dict",
+                "async": false,
+                "returns": "dict",
+                "parameters": [
+                  {
+                    "name": "order",
+                    "kind": "positional-or-keyword",
+                    "annotation": "Order",
+                    "default": ""
+                  },
+                  {
+                    "name": "database",
+                    "kind": "positional-or-keyword",
+                    "annotation": "Path",
+                    "default": ""
+                  },
+                  {
+                    "name": "decline",
+                    "kind": "keyword-only",
+                    "annotation": "bool",
+                    "default": "False"
+                  }
+                ],
+                "decorators": []
+              }
+            }
+          ]
+        }
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_fact_36d506449ad9c0a046f42217",
+        "ev_fact_0c18c6debaafbde6eca3b7df",
+        "ev_fact_1cdf565d6e3f654c88de2f96",
+        "ev_fact_eb69f61ffe0f08cf48750258"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E05"
+    },
+    "entity:order": {
+      "key": "entity:order",
+      "id": "order",
+      "kind": "entity",
+      "label": "Order",
+      "views": [
+        "order_model"
+      ],
+      "semantic": {
+        "name": "Order",
+        "kind": "record",
+        "responsibility": "保存订单标识与金额",
+        "parent": "submission",
+        "code_model": {
+          "declaration": {
+            "kind": "class",
+            "symbol": "Order",
+            "properties": {
+              "declaration_kind": "class",
+              "bases": [],
+              "decorators": [
+                "dataclass(frozen=True)"
+              ],
+              "keywords": []
+            }
+          },
+          "members": [
+            {
+              "kind": "field",
+              "symbol": "Order.id",
+              "properties": {
+                "annotation": "str",
+                "value": "",
+                "declared": true,
+                "assignment": false,
+                "scope": "class",
+                "lexical_only": true,
+                "representative_assignment": false
+              }
+            },
+            {
+              "kind": "field",
+              "symbol": "Order.total",
+              "properties": {
+                "annotation": "int",
+                "value": "",
+                "declared": true,
+                "assignment": false,
+                "scope": "class",
+                "lexical_only": true,
+                "representative_assignment": false
+              }
+            }
+          ]
+        }
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_money"
+      ],
+      "evidence_refs": [
+        "ev_order",
+        "ev_fact_c581f100c06252a65ba9b0f6",
+        "ev_fact_21b6922afa60cbc51da6b429",
+        "ev_fact_e51e0986f12e0a14a742b399"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E04"
+    },
+    "entity:order_db": {
+      "key": "entity:order_db",
+      "id": "order_db",
+      "kind": "entity",
+      "label": "订单数据库",
+      "views": [
+        "containers",
+        "checkout"
+      ],
+      "semantic": {
+        "name": "订单数据库",
+        "kind": "store",
+        "responsibility": "持久化订单状态与每单扣款记录",
+        "parent": "system"
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_unique",
+        "req_money",
+        "req_status",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit",
+        "ev_fact_1ebd60f1953d7c6fb8e600b5",
+        "ev_fact_0f70741ac5f9960f93e0c8fd",
+        "ev_fact_57a7cda37463f4b2c30c98a8",
+        "ev_fact_598a29aca11256f33f54ccbe",
+        "ev_fact_8fc979846c713f65c1d4a918",
+        "ev_fact_903bf5848434851f8428235e",
+        "ev_fact_9309d3b8f1856824189c6ffe",
+        "ev_fact_9a3a0551bdedf7e16df1dffb",
+        "ev_fact_cb1fcbc91c52db575c0e1511",
+        "ev_fact_e04148a87b9f316bbfde1a9a",
+        "ev_fact_9b6313b43a55cd565f7015ca",
+        "ev_fact_540b86461aceb925d1062a9f",
+        "ev_fact_65de09175b3681399405707b",
+        "ev_fact_6c7769b478b53c9b6bf372c0",
+        "ev_fact_927bae360737bd24c3f715b8",
+        "ev_fact_9c799b62303f3e754533798a",
+        "ev_fact_c3e6558fb3fadf477aaa202d",
+        "ev_fact_c51f29216b8410fc8ecaa42d"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E06"
+    },
+    "entity:order_rows": {
+      "key": "entity:order_rows",
+      "id": "order_rows",
+      "kind": "entity",
+      "label": "orders",
+      "views": [
+        "order_data",
+        "order_lifecycle"
+      ],
+      "semantic": {
+        "name": "orders",
+        "kind": "record",
+        "responsibility": "以订单号为主键保存金额和状态",
+        "parent": "order_db",
+        "data_model": {
+          "kind": "table",
+          "storage": "table",
+          "source_fact": "fact_1ebd60f1953d7c6fb8e600b5",
+          "description": "以订单号为主键保存金额和状态",
+          "fields": [
+            {
+              "name": "id",
+              "type": "TEXT",
+              "nullable": false,
+              "primary_key": true,
+              "foreign_key": false,
+              "description": "唯一订单号",
+              "key": false,
+              "source_fact": "fact_9309d3b8f1856824189c6ffe"
+            },
+            {
+              "name": "total",
+              "type": "INTEGER",
+              "nullable": false,
+              "primary_key": false,
+              "foreign_key": false,
+              "description": "订单金额，使用整数最小货币单位",
+              "key": true,
+              "source_fact": "fact_598a29aca11256f33f54ccbe"
+            },
+            {
+              "name": "status",
+              "type": "TEXT",
+              "nullable": false,
+              "primary_key": false,
+              "foreign_key": false,
+              "description": "待扣款、已扣款或拒绝",
+              "key": true,
+              "source_fact": "fact_903bf5848434851f8428235e"
+            }
+          ],
+          "indexes": [],
+          "constraints": [
+            {
+              "name": "nullability_31174af460e2",
+              "definition": "NOT NULL",
+              "source_fact": "fact_0f70741ac5f9960f93e0c8fd"
+            },
+            {
+              "name": "check_d47a6bde5acc",
+              "definition": "CHECK (total > 0)",
+              "source_fact": "fact_57a7cda37463f4b2c30c98a8"
+            },
+            {
+              "name": "primary_key_4e96bde972c4",
+              "definition": "PRIMARY KEY",
+              "source_fact": "fact_8fc979846c713f65c1d4a918"
+            },
+            {
+              "name": "check_7aa62be04bda",
+              "definition": "CHECK (status IN ('pending', 'paid', 'declined'))",
+              "source_fact": "fact_9a3a0551bdedf7e16df1dffb"
+            },
+            {
+              "name": "nullability_c5cd818facdf",
+              "definition": "NOT NULL",
+              "source_fact": "fact_cb1fcbc91c52db575c0e1511"
+            },
+            {
+              "name": "nullability_38dd5746e891",
+              "definition": "NOT NULL",
+              "source_fact": "fact_e04148a87b9f316bbfde1a9a"
+            }
+          ],
+          "completeness": "complete",
+          "gaps": []
+        }
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_unique",
+        "req_money",
+        "req_status",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit",
+        "ev_fact_1ebd60f1953d7c6fb8e600b5",
+        "ev_fact_0f70741ac5f9960f93e0c8fd",
+        "ev_fact_57a7cda37463f4b2c30c98a8",
+        "ev_fact_598a29aca11256f33f54ccbe",
+        "ev_fact_8fc979846c713f65c1d4a918",
+        "ev_fact_903bf5848434851f8428235e",
+        "ev_fact_9309d3b8f1856824189c6ffe",
+        "ev_fact_9a3a0551bdedf7e16df1dffb",
+        "ev_fact_cb1fcbc91c52db575c0e1511",
+        "ev_fact_e04148a87b9f316bbfde1a9a",
+        "ev_fact_9b6313b43a55cd565f7015ca",
+        "ev_fact_540b86461aceb925d1062a9f",
+        "ev_fact_65de09175b3681399405707b",
+        "ev_fact_6c7769b478b53c9b6bf372c0",
+        "ev_fact_927bae360737bd24c3f715b8",
+        "ev_fact_9c799b62303f3e754533798a",
+        "ev_fact_c3e6558fb3fadf477aaa202d",
+        "ev_fact_c51f29216b8410fc8ecaa42d"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E07"
+    },
+    "entity:payment_rows": {
+      "key": "entity:payment_rows",
+      "id": "payment_rows",
+      "kind": "entity",
+      "label": "payments",
+      "views": [
+        "order_data"
+      ],
+      "semantic": {
+        "name": "payments",
+        "kind": "record",
+        "responsibility": "以订单号为主键保存每笔模拟扣款结果",
+        "parent": "order_db",
+        "data_model": {
+          "kind": "table",
+          "storage": "table",
+          "source_fact": "fact_9b6313b43a55cd565f7015ca",
+          "description": "以订单号为主键保存每笔模拟扣款结果",
+          "fields": [
+            {
+              "name": "order_id",
+              "type": "TEXT",
+              "nullable": false,
+              "primary_key": true,
+              "foreign_key": true,
+              "description": "引用订单的主键",
+              "key": false,
+              "source_fact": "fact_9c799b62303f3e754533798a"
+            },
+            {
+              "name": "charged",
+              "type": "INTEGER",
+              "nullable": false,
+              "primary_key": false,
+              "foreign_key": false,
+              "description": "实际模拟扣款金额，拒绝时为零",
+              "key": true,
+              "source_fact": "fact_927bae360737bd24c3f715b8"
+            }
+          ],
+          "indexes": [],
+          "constraints": [
+            {
+              "name": "foreign_key_94e216fcf5be",
+              "definition": "FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT",
+              "source_fact": "fact_540b86461aceb925d1062a9f"
+            },
+            {
+              "name": "primary_key_26eb88c88675",
+              "definition": "PRIMARY KEY",
+              "source_fact": "fact_65de09175b3681399405707b"
+            },
+            {
+              "name": "check_f242e77485e9",
+              "definition": "CHECK (charged >= 0)",
+              "source_fact": "fact_6c7769b478b53c9b6bf372c0"
+            },
+            {
+              "name": "nullability_45b94cd4a3d4",
+              "definition": "NOT NULL",
+              "source_fact": "fact_c3e6558fb3fadf477aaa202d"
+            },
+            {
+              "name": "nullability_782422a52af5",
+              "definition": "NOT NULL",
+              "source_fact": "fact_c51f29216b8410fc8ecaa42d"
+            }
+          ],
+          "completeness": "complete",
+          "gaps": []
+        }
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_unique",
+        "req_money",
+        "req_status",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit",
+        "ev_fact_1ebd60f1953d7c6fb8e600b5",
+        "ev_fact_0f70741ac5f9960f93e0c8fd",
+        "ev_fact_57a7cda37463f4b2c30c98a8",
+        "ev_fact_598a29aca11256f33f54ccbe",
+        "ev_fact_8fc979846c713f65c1d4a918",
+        "ev_fact_903bf5848434851f8428235e",
+        "ev_fact_9309d3b8f1856824189c6ffe",
+        "ev_fact_9a3a0551bdedf7e16df1dffb",
+        "ev_fact_cb1fcbc91c52db575c0e1511",
+        "ev_fact_e04148a87b9f316bbfde1a9a",
+        "ev_fact_9b6313b43a55cd565f7015ca",
+        "ev_fact_540b86461aceb925d1062a9f",
+        "ev_fact_65de09175b3681399405707b",
+        "ev_fact_6c7769b478b53c9b6bf372c0",
+        "ev_fact_927bae360737bd24c3f715b8",
+        "ev_fact_9c799b62303f3e754533798a",
+        "ev_fact_c3e6558fb3fadf477aaa202d",
+        "ev_fact_c51f29216b8410fc8ecaa42d"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E08"
+    },
+    "entity:charge_impl": {
+      "key": "entity:charge_impl",
+      "id": "charge_impl",
+      "kind": "entity",
+      "label": "charge",
+      "views": [
+        "payment_model"
+      ],
+      "semantic": {
+        "name": "charge",
+        "kind": "function",
+        "responsibility": "同步返回模拟扣款金额",
+        "parent": "payment",
+        "code_model": {
+          "declaration": {
+            "kind": "function",
+            "symbol": "charge",
+            "properties": {
+              "signature": "charge(order: Order, *, decline: bool=False) -> int",
+              "async": false,
+              "returns": "int",
+              "parameters": [
+                {
+                  "name": "order",
+                  "kind": "positional-or-keyword",
+                  "annotation": "Order",
+                  "default": ""
+                },
+                {
+                  "name": "decline",
+                  "kind": "keyword-only",
+                  "annotation": "bool",
+                  "default": "False"
+                }
+              ],
+              "decorators": []
+            }
+          },
+          "members": []
+        }
+      },
+      "evidence_status": "confirmed",
+      "requirement_refs": [
+        "req_async"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_fact_1cdf565d6e3f654c88de2f96",
+        "ev_charge"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "E10"
+    },
+    "relation:use_system": {
+      "key": "relation:use_system",
+      "id": "use_system",
+      "kind": "relation",
+      "label": "提交订单",
+      "views": [
+        "overview"
+      ],
+      "semantic": {
+        "kind": "uses",
+        "from": "caller",
+        "to": "system",
+        "label": "提交订单"
+      },
+      "evidence_status": null,
+      "requirement_refs": [
+        "req_async"
+      ],
+      "evidence_refs": [
+        "ev_submit"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "R05"
+    },
+    "relation:submit": {
+      "key": "relation:submit",
+      "id": "submit",
+      "kind": "relation",
+      "label": "提交订单",
+      "views": [
+        "containers"
+      ],
+      "semantic": {
+        "kind": "calls",
+        "from": "caller",
+        "to": "orders",
+        "label": "提交订单"
+      },
+      "evidence_status": null,
+      "requirement_refs": [
+        "req_async"
+      ],
+      "evidence_refs": [
+        "ev_submit"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "R01"
+    },
+    "relation:submission_order_model": {
+      "key": "relation:submission_order_model",
+      "id": "submission_order_model",
+      "kind": "relation",
+      "label": "使用订单与金额",
+      "views": [
+        "order_model"
+      ],
+      "semantic": {
+        "kind": "dependency",
+        "from": "submission",
+        "to": "order",
+        "label": "使用订单与金额",
+        "code_relation": {
+          "kind": "dependency"
+        }
+      },
+      "evidence_status": null,
+      "requirement_refs": [],
+      "evidence_refs": [
+        "ev_fact_0c18c6debaafbde6eca3b7df",
+        "ev_fact_1cdf565d6e3f654c88de2f96"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "R02"
+    },
+    "relation:order_persistence": {
+      "key": "relation:order_persistence",
+      "id": "order_persistence",
+      "kind": "relation",
+      "label": "写入订单与扣款结果",
+      "views": [
+        "containers"
+      ],
+      "semantic": {
+        "kind": "writes",
+        "technology": "SQLite",
+        "from": "orders",
+        "to": "order_db",
+        "label": "写入订单与扣款结果"
+      },
+      "evidence_status": null,
+      "requirement_refs": [
+        "req_unique",
+        "req_money",
+        "req_status",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit",
+        "ev_fact_1ebd60f1953d7c6fb8e600b5",
+        "ev_fact_0f70741ac5f9960f93e0c8fd",
+        "ev_fact_57a7cda37463f4b2c30c98a8",
+        "ev_fact_598a29aca11256f33f54ccbe",
+        "ev_fact_8fc979846c713f65c1d4a918",
+        "ev_fact_903bf5848434851f8428235e",
+        "ev_fact_9309d3b8f1856824189c6ffe",
+        "ev_fact_9a3a0551bdedf7e16df1dffb",
+        "ev_fact_cb1fcbc91c52db575c0e1511",
+        "ev_fact_e04148a87b9f316bbfde1a9a",
+        "ev_fact_9b6313b43a55cd565f7015ca",
+        "ev_fact_540b86461aceb925d1062a9f",
+        "ev_fact_65de09175b3681399405707b",
+        "ev_fact_6c7769b478b53c9b6bf372c0",
+        "ev_fact_927bae360737bd24c3f715b8",
+        "ev_fact_9c799b62303f3e754533798a",
+        "ev_fact_c3e6558fb3fadf477aaa202d",
+        "ev_fact_c51f29216b8410fc8ecaa42d"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "R03"
+    },
+    "relation:payment_order": {
+      "key": "relation:payment_order",
+      "id": "payment_order",
+      "kind": "relation",
+      "label": "对应订单",
+      "views": [
+        "order_data"
+      ],
+      "semantic": {
+        "kind": "references",
+        "from": "payment_rows",
+        "to": "order_rows",
+        "label": "对应订单",
+        "data_model": {
+          "kind": "relationship",
+          "relationship_type": "foreign-key",
+          "completeness": "complete",
+          "gaps": [],
+          "from_fields": [
+            "order_id"
+          ],
+          "to_fields": [
+            "id"
+          ],
+          "from_cardinality": "zero-or-one",
+          "to_cardinality": "one",
+          "foreign_key": "FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT",
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT",
+          "rules": [
+            "每条扣款记录对应一笔订单；订单可以尚无扣款结果。"
+          ],
+          "source_fact": "fact_540b86461aceb925d1062a9f"
+        }
+      },
+      "evidence_status": null,
+      "requirement_refs": [
+        "req_unique",
+        "req_status"
+      ],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit",
+        "ev_fact_1ebd60f1953d7c6fb8e600b5",
+        "ev_fact_0f70741ac5f9960f93e0c8fd",
+        "ev_fact_57a7cda37463f4b2c30c98a8",
+        "ev_fact_598a29aca11256f33f54ccbe",
+        "ev_fact_8fc979846c713f65c1d4a918",
+        "ev_fact_903bf5848434851f8428235e",
+        "ev_fact_9309d3b8f1856824189c6ffe",
+        "ev_fact_9a3a0551bdedf7e16df1dffb",
+        "ev_fact_cb1fcbc91c52db575c0e1511",
+        "ev_fact_e04148a87b9f316bbfde1a9a",
+        "ev_fact_9b6313b43a55cd565f7015ca",
+        "ev_fact_540b86461aceb925d1062a9f",
+        "ev_fact_65de09175b3681399405707b",
+        "ev_fact_6c7769b478b53c9b6bf372c0",
+        "ev_fact_927bae360737bd24c3f715b8",
+        "ev_fact_9c799b62303f3e754533798a",
+        "ev_fact_c3e6558fb3fadf477aaa202d",
+        "ev_fact_c51f29216b8410fc8ecaa42d"
+      ],
+      "decision_refs": [],
+      "assumption_refs": [],
+      "short": "R04"
+    },
+    "view:overview": {
+      "key": "view:overview",
+      "id": "overview",
+      "kind": "view",
+      "label": "系统上下文图 · 系统边界",
+      "views": [
+        "overview"
+      ],
+      "semantic": {
+        "kind": "context",
+        "scope": "orders"
+      },
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_order"
+      ],
+      "short": "V04"
+    },
+    "view:containers": {
+      "key": "view:containers",
+      "id": "containers",
+      "kind": "view",
+      "label": "容器图 · 订单系统",
+      "views": [
+        "containers"
+      ],
+      "semantic": {
+        "kind": "container",
+        "scope": "orders"
+      },
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_ddl",
+        "ev_init"
+      ],
+      "short": "V09"
+    },
+    "view:components": {
+      "key": "view:components",
+      "id": "components",
+      "kind": "view",
+      "label": "组件图 · 订单应用",
+      "views": [
+        "components"
+      ],
+      "semantic": {
+        "kind": "component",
+        "scope": "orders"
+      },
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup"
+      ],
+      "short": "V10"
+    },
+    "view:checkout": {
+      "key": "view:checkout",
+      "id": "checkout",
+      "kind": "view",
+      "label": "时序图 · 提交与扣款",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "kind": "sequence",
+        "scope": "orders"
+      },
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money",
+        "req_status",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup",
+        "ev_ddl",
+        "ev_init"
+      ],
+      "short": "V05"
+    },
+    "local:checkout:failure": {
+      "id": "failure",
+      "kind": "branch",
+      "label": "同一订单号已有记录",
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup"
+      ],
+      "requirement_refs": [
+        "req_unique",
+        "req_conflict"
+      ],
+      "key": "local:checkout:failure",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "statement": "alt $L_failure",
+        "label": "同一订单号已有记录",
+        "kind": "branch"
+      },
+      "source": "sources/as-is/checkout/content.puml",
+      "line": 9,
+      "short": "V05/B01"
+    },
+    "local:checkout:lookup": {
+      "id": "lookup",
+      "kind": "message",
+      "label": "查询订单号与金额",
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup"
+      ],
+      "requirement_refs": [
+        "req_unique",
+        "req_status",
+        "req_conflict"
+      ],
+      "key": "local:checkout:lookup",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "statement": "orders -> order_db : $L_lookup",
+        "label": "查询订单号与金额",
+        "kind": "message"
+      },
+      "source": "sources/as-is/checkout/content.puml",
+      "line": 8,
+      "short": "V05/M03"
+    },
+    "local:checkout:conflict": {
+      "id": "conflict",
+      "kind": "branch",
+      "label": "金额与已有订单不同",
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup"
+      ],
+      "requirement_refs": [
+        "req_conflict"
+      ],
+      "key": "local:checkout:conflict",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "statement": "alt $L_conflict",
+        "label": "金额与已有订单不同",
+        "kind": "branch"
+      },
+      "source": "sources/as-is/checkout/content.puml",
+      "line": 10,
+      "short": "V05/B02"
+    },
+    "local:checkout:replay": {
+      "id": "replay",
+      "kind": "message",
+      "label": "返回已保存的状态",
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup"
+      ],
+      "requirement_refs": [
+        "req_unique",
+        "req_status"
+      ],
+      "key": "local:checkout:replay",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "statement": "orders --> caller : $L_replay",
+        "label": "返回已保存的状态",
+        "kind": "message"
+      },
+      "source": "sources/as-is/checkout/content.puml",
+      "line": 13,
+      "short": "V05/M04"
+    },
+    "local:checkout:persist": {
+      "id": "persist",
+      "kind": "message",
+      "label": "保存待扣款订单",
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_async",
+        "req_status"
+      ],
+      "key": "local:checkout:persist",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "statement": "orders -> order_db : $L_persist",
+        "label": "保存待扣款订单",
+        "kind": "message"
+      },
+      "source": "sources/as-is/checkout/content.puml",
+      "line": 16,
+      "short": "V05/M05"
+    },
+    "local:checkout:send": {
+      "id": "send",
+      "kind": "message",
+      "label": "同步调用 charge(order)",
+      "evidence_refs": [
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_async"
+      ],
+      "key": "local:checkout:send",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "statement": "orders -> payment : $L_send",
+        "label": "同步调用 charge(order)",
+        "kind": "message"
+      },
+      "source": "sources/as-is/checkout/content.puml",
+      "line": 18,
+      "short": "V05/M01"
+    },
+    "local:checkout:complete": {
+      "id": "complete",
+      "kind": "message",
+      "label": "保存扣款结果与状态",
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_status",
+        "req_unique"
+      ],
+      "key": "local:checkout:complete",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "statement": "orders -> order_db : $L_complete",
+        "label": "保存扣款结果与状态",
+        "kind": "message"
+      },
+      "source": "sources/as-is/checkout/content.puml",
+      "line": 20,
+      "short": "V05/M06"
+    },
+    "local:checkout:begin_tx": {
+      "id": "begin_tx",
+      "kind": "message",
+      "label": "开始 SQLite 写事务",
+      "evidence_refs": [
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_unique",
+        "req_conflict"
+      ],
+      "key": "local:checkout:begin_tx",
+      "views": [
+        "checkout"
+      ],
+      "semantic": {
+        "statement": "orders -> order_db : $L_begin_tx",
+        "label": "开始 SQLite 写事务",
+        "kind": "message"
+      },
+      "source": "sources/as-is/checkout/content.puml",
+      "line": 7,
+      "short": "V05/M07"
+    },
+    "view:order_model": {
+      "key": "view:order_model",
+      "id": "order_model",
+      "kind": "view",
+      "label": "类图 · orders.py",
+      "views": [
+        "order_model"
+      ],
+      "semantic": {
+        "kind": "class",
+        "scope": "orders"
+      },
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "evidence_refs": [
+        "ev_fact_0c18c6debaafbde6eca3b7df",
+        "ev_fact_1cdf565d6e3f654c88de2f96",
+        "ev_fact_21b6922afa60cbc51da6b429",
+        "ev_fact_e51e0986f12e0a14a742b399",
+        "ev_order",
+        "ev_submit",
+        "ev_fact_eb69f61ffe0f08cf48750258"
+      ],
+      "short": "V06"
+    },
+    "local:order_model:total": {
+      "id": "total",
+      "kind": "field",
+      "label": "total : int",
+      "requirement_refs": [
+        "req_money"
+      ],
+      "evidence_refs": [
+        "ev_fact_e51e0986f12e0a14a742b399"
+      ],
+      "key": "local:order_model:total",
+      "views": [
+        "order_model"
+      ],
+      "semantic": {
+        "kind": "field",
+        "label": "total : int",
+        "source_fact": {
+          "kind": "field",
+          "symbol": "Order.total",
+          "properties": {
+            "annotation": "int",
+            "value": "",
+            "declared": true,
+            "assignment": false,
+            "scope": "class",
+            "lexical_only": true,
+            "representative_assignment": false
+          }
+        }
+      },
+      "source": "sources/as-is/order_model/content.puml",
+      "line": null,
+      "short": "V06/F01"
+    },
+    "local:order_model:order_id": {
+      "id": "order_id",
+      "kind": "field",
+      "label": "Order.id",
+      "evidence_refs": [
+        "ev_fact_21b6922afa60cbc51da6b429"
+      ],
+      "key": "local:order_model:order_id",
+      "views": [
+        "order_model"
+      ],
+      "semantic": {
+        "kind": "field",
+        "label": "Order.id",
+        "source_fact": {
+          "kind": "field",
+          "symbol": "Order.id",
+          "properties": {
+            "annotation": "str",
+            "value": "",
+            "declared": true,
+            "assignment": false,
+            "scope": "class",
+            "lexical_only": true,
+            "representative_assignment": false
+          }
+        }
+      },
+      "source": "sources/as-is/order_model/content.puml",
+      "line": null,
+      "short": "V06/F02"
+    },
+    "local:order_model:submit_function": {
+      "id": "submit_function",
+      "kind": "field",
+      "label": "submit",
+      "evidence_refs": [
+        "ev_fact_0c18c6debaafbde6eca3b7df"
+      ],
+      "key": "local:order_model:submit_function",
+      "views": [
+        "order_model"
+      ],
+      "semantic": {
+        "kind": "field",
+        "label": "submit",
+        "source_fact": {
+          "kind": "function",
+          "symbol": "submit",
+          "properties": {
+            "signature": "submit(order: Order, database: Path, *, decline: bool=False) -> dict",
+            "async": false,
+            "returns": "dict",
+            "parameters": [
+              {
+                "name": "order",
+                "kind": "positional-or-keyword",
+                "annotation": "Order",
+                "default": ""
+              },
+              {
+                "name": "database",
+                "kind": "positional-or-keyword",
+                "annotation": "Path",
+                "default": ""
+              },
+              {
+                "name": "decline",
+                "kind": "keyword-only",
+                "annotation": "bool",
+                "default": "False"
+              }
+            ],
+            "decorators": []
+          }
+        }
+      },
+      "source": "sources/as-is/order_model/content.puml",
+      "line": null,
+      "short": "V06/F03"
+    },
+    "local:order_model:charge_function": {
+      "id": "charge_function",
+      "kind": "field",
+      "label": "charge",
+      "evidence_refs": [
+        "ev_fact_1cdf565d6e3f654c88de2f96"
+      ],
+      "key": "local:order_model:charge_function",
+      "views": [
+        "order_model"
+      ],
+      "semantic": {
+        "kind": "field",
+        "label": "charge",
+        "source_fact": {
+          "kind": "function",
+          "symbol": "charge",
+          "properties": {
+            "signature": "charge(order: Order, *, decline: bool=False) -> int",
+            "async": false,
+            "returns": "int",
+            "parameters": [
+              {
+                "name": "order",
+                "kind": "positional-or-keyword",
+                "annotation": "Order",
+                "default": ""
+              },
+              {
+                "name": "decline",
+                "kind": "keyword-only",
+                "annotation": "bool",
+                "default": "False"
+              }
+            ],
+            "decorators": []
+          }
+        }
+      },
+      "source": "sources/as-is/order_model/content.puml",
+      "line": null,
+      "short": "V06/F04"
+    },
+    "local:order_model:lookup_function": {
+      "id": "lookup_function",
+      "kind": "field",
+      "label": "lookup",
+      "evidence_refs": [
+        "ev_fact_eb69f61ffe0f08cf48750258"
+      ],
+      "requirement_refs": [
+        "req_status"
+      ],
+      "key": "local:order_model:lookup_function",
+      "views": [
+        "order_model"
+      ],
+      "semantic": {
+        "kind": "field",
+        "label": "lookup",
+        "source_fact": {
+          "kind": "function",
+          "symbol": "lookup",
+          "properties": {
+            "signature": "lookup(connection: sqlite3.Connection, order_id: str) -> dict | None",
+            "async": false,
+            "returns": "dict | None",
+            "parameters": [
+              {
+                "name": "connection",
+                "kind": "positional-or-keyword",
+                "annotation": "sqlite3.Connection",
+                "default": ""
+              },
+              {
+                "name": "order_id",
+                "kind": "positional-or-keyword",
+                "annotation": "str",
+                "default": ""
+              }
+            ],
+            "decorators": []
+          }
+        }
+      },
+      "source": "sources/as-is/order_model/content.puml",
+      "line": null,
+      "short": "V06/F05"
+    },
+    "view:order_data": {
+      "key": "view:order_data",
+      "id": "order_data",
+      "kind": "view",
+      "label": "数据模型图 · 订单与扣款记录",
+      "views": [
+        "order_data"
+      ],
+      "semantic": {
+        "kind": "er",
+        "scope": "orders"
+      },
+      "requirement_refs": [
+        "req_unique",
+        "req_money",
+        "req_status",
+        "req_conflict"
+      ],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "short": "V11"
+    },
+    "view:order_lifecycle": {
+      "key": "view:order_lifecycle",
+      "id": "order_lifecycle",
+      "kind": "view",
+      "label": "状态机图 · 订单状态流转",
+      "views": [
+        "order_lifecycle"
+      ],
+      "semantic": {
+        "kind": "state",
+        "scope": "orders"
+      },
+      "requirement_refs": [
+        "req_status"
+      ],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "short": "V12"
+    },
+    "local:order_lifecycle:pending": {
+      "id": "pending",
+      "kind": "state",
+      "label": "待扣款",
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_status"
+      ],
+      "key": "local:order_lifecycle:pending",
+      "views": [
+        "order_lifecycle"
+      ],
+      "semantic": {
+        "statement": "state \"$L_pending\" as pending",
+        "label": "待扣款",
+        "kind": "state"
+      },
+      "source": "sources/as-is/order_lifecycle/content.puml",
+      "line": 3,
+      "short": "V12/S01"
+    },
+    "local:order_lifecycle:paid": {
+      "id": "paid",
+      "kind": "state",
+      "label": "扣款成功",
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_status"
+      ],
+      "key": "local:order_lifecycle:paid",
+      "views": [
+        "order_lifecycle"
+      ],
+      "semantic": {
+        "statement": "state \"$L_paid\" as paid",
+        "label": "扣款成功",
+        "kind": "state"
+      },
+      "source": "sources/as-is/order_lifecycle/content.puml",
+      "line": 4,
+      "short": "V12/S02"
+    },
+    "local:order_lifecycle:declined": {
+      "id": "declined",
+      "kind": "state",
+      "label": "扣款拒绝",
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_status"
+      ],
+      "key": "local:order_lifecycle:declined",
+      "views": [
+        "order_lifecycle"
+      ],
+      "semantic": {
+        "statement": "state \"$L_declined\" as declined",
+        "label": "扣款拒绝",
+        "kind": "state"
+      },
+      "source": "sources/as-is/order_lifecycle/content.puml",
+      "line": 5,
+      "short": "V12/S03"
+    },
+    "local:order_lifecycle:accept": {
+      "id": "accept",
+      "kind": "transition",
+      "label": "事务内插入订单",
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_status"
+      ],
+      "key": "local:order_lifecycle:accept",
+      "views": [
+        "order_lifecycle"
+      ],
+      "semantic": {
+        "statement": "[*] --> pending : $L_accept",
+        "label": "事务内插入订单",
+        "kind": "transition"
+      },
+      "source": "sources/as-is/order_lifecycle/content.puml",
+      "line": 6,
+      "short": "V12/T01"
+    },
+    "local:order_lifecycle:charged": {
+      "id": "charged",
+      "kind": "transition",
+      "label": "同步扣款返回金额",
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup"
+      ],
+      "requirement_refs": [
+        "req_status"
+      ],
+      "key": "local:order_lifecycle:charged",
+      "views": [
+        "order_lifecycle"
+      ],
+      "semantic": {
+        "statement": "pending --> paid : $L_charged",
+        "label": "同步扣款返回金额",
+        "kind": "transition"
+      },
+      "source": "sources/as-is/order_lifecycle/content.puml",
+      "line": 7,
+      "short": "V12/T02"
+    },
+    "local:order_lifecycle:rejected": {
+      "id": "rejected",
+      "kind": "transition",
+      "label": "同步扣款返回零",
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup"
+      ],
+      "requirement_refs": [
+        "req_status"
+      ],
+      "key": "local:order_lifecycle:rejected",
+      "views": [
+        "order_lifecycle"
+      ],
+      "semantic": {
+        "statement": "pending --> declined : $L_rejected",
+        "label": "同步扣款返回零",
+        "kind": "transition"
+      },
+      "source": "sources/as-is/order_lifecycle/content.puml",
+      "line": 8,
+      "short": "V12/T03"
+    },
+    "view:payment_model": {
+      "key": "view:payment_model",
+      "id": "payment_model",
+      "kind": "view",
+      "label": "类图 · 扣款处理",
+      "views": [
+        "payment_model"
+      ],
+      "semantic": {
+        "kind": "class",
+        "scope": "orders"
+      },
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_fact_1cdf565d6e3f654c88de2f96",
+        "ev_charge"
+      ],
+      "short": "V15"
+    }
+  },
+  "identity_map": {},
+  "evidence": {
+    "ev_requirements": {
+      "id": "ev_requirements",
+      "source": "repo",
+      "path": "requirements.md",
+      "line": 1,
+      "sha256": "33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8",
+      "end_line": 5,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "1: REQ-001: 提交订单后异步处理扣款。\n2: REQ-002: 相同订单不得重复扣款。\n3: REQ-003: 金额使用整数最小货币单位。\n4: REQ-004: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。\n5: REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。",
+      "excerpt_start": 1,
+      "excerpt_end": 5,
+      "excerpt_lines": [
+        {
+          "number": 1,
+          "text": "REQ-001: 提交订单后异步处理扣款。"
+        },
+        {
+          "number": 2,
+          "text": "REQ-002: 相同订单不得重复扣款。"
+        },
+        {
+          "number": 3,
+          "text": "REQ-003: 金额使用整数最小货币单位。"
+        },
+        {
+          "number": 4,
+          "text": "REQ-004: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。"
+        },
+        {
+          "number": 5,
+          "text": "REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。"
+        }
+      ]
+    },
+    "ev_duplicate_req": {
+      "id": "ev_duplicate_req",
+      "source": "repo",
+      "path": "requirements.md",
+      "line": 2,
+      "sha256": "33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8",
+      "end_line": 5,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "2: REQ-002: 相同订单不得重复扣款。\n3: REQ-003: 金额使用整数最小货币单位。\n4: REQ-004: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。\n5: REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。",
+      "excerpt_start": 2,
+      "excerpt_end": 5,
+      "excerpt_lines": [
+        {
+          "number": 2,
+          "text": "REQ-002: 相同订单不得重复扣款。"
+        },
+        {
+          "number": 3,
+          "text": "REQ-003: 金额使用整数最小货币单位。"
+        },
+        {
+          "number": 4,
+          "text": "REQ-004: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。"
+        },
+        {
+          "number": 5,
+          "text": "REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。"
+        }
+      ]
+    },
+    "ev_money_req": {
+      "id": "ev_money_req",
+      "source": "repo",
+      "path": "requirements.md",
+      "line": 3,
+      "sha256": "33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8",
+      "end_line": 5,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "3: REQ-003: 金额使用整数最小货币单位。\n4: REQ-004: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。\n5: REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。",
+      "excerpt_start": 3,
+      "excerpt_end": 5,
+      "excerpt_lines": [
+        {
+          "number": 3,
+          "text": "REQ-003: 金额使用整数最小货币单位。"
+        },
+        {
+          "number": 4,
+          "text": "REQ-004: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。"
+        },
+        {
+          "number": 5,
+          "text": "REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。"
+        }
+      ]
+    },
+    "ev_status_req": {
+      "id": "ev_status_req",
+      "source": "repo",
+      "path": "requirements.md",
+      "line": 4,
+      "sha256": "33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8",
+      "end_line": 5,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "4: REQ-004: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。\n5: REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。",
+      "excerpt_start": 4,
+      "excerpt_end": 5,
+      "excerpt_lines": [
+        {
+          "number": 4,
+          "text": "REQ-004: 查询可返回已受理、扣款成功或扣款拒绝的订单状态。"
+        },
+        {
+          "number": 5,
+          "text": "REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。"
+        }
+      ]
+    },
+    "ev_conflict_req": {
+      "id": "ev_conflict_req",
+      "source": "repo",
+      "path": "requirements.md",
+      "line": 5,
+      "sha256": "33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8",
+      "end_line": 5,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "5: REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。",
+      "excerpt_start": 5,
+      "excerpt_end": 5,
+      "excerpt_lines": [
+        {
+          "number": 5,
+          "text": "REQ-005: 同一订单号携带不同金额时拒绝请求，保留原有结果。"
+        }
+      ]
+    },
+    "ev_order": {
+      "id": "ev_order",
+      "source": "repo",
+      "path": "orders.py",
+      "line": 12,
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "end_line": 14,
+      "symbol": "Order",
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "12: class Order:\n13:     id: str\n14:     total: int",
+      "excerpt_start": 12,
+      "excerpt_end": 14,
+      "excerpt_lines": [
+        {
+          "number": 12,
+          "text": "class Order:"
+        },
+        {
+          "number": 13,
+          "text": "    id: str"
+        },
+        {
+          "number": 14,
+          "text": "    total: int"
+        }
+      ]
+    },
+    "ev_init": {
+      "id": "ev_init",
+      "source": "repo",
+      "path": "orders.py",
+      "line": 17,
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "end_line": 28,
+      "symbol": "initialize",
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "17: def connect(database: Path) -> sqlite3.Connection:\n18:     connection = sqlite3.connect(database)\n19:     connection.row_factory = sqlite3.Row\n20:     connection.execute(\"PRAGMA foreign_keys = ON\")\n21:     return connection\n22: \n23: \n24: def initialize(database: Path) -> None:\n25:     database.parent.mkdir(parents=True, exist_ok=True)\n26:     schema = Path(__file__).with_name(\"schema.sql\").read_text(encoding=\"utf-8\")\n27:     with closing(connect(database)) as connection:\n28:         connection.executescript(schema)",
+      "excerpt_start": 17,
+      "excerpt_end": 28,
+      "excerpt_lines": [
+        {
+          "number": 17,
+          "text": "def connect(database: Path) -> sqlite3.Connection:"
+        },
+        {
+          "number": 18,
+          "text": "    connection = sqlite3.connect(database)"
+        },
+        {
+          "number": 19,
+          "text": "    connection.row_factory = sqlite3.Row"
+        },
+        {
+          "number": 20,
+          "text": "    connection.execute(\"PRAGMA foreign_keys = ON\")"
+        },
+        {
+          "number": 21,
+          "text": "    return connection"
+        },
+        {
+          "number": 22,
+          "text": ""
+        },
+        {
+          "number": 23,
+          "text": ""
+        },
+        {
+          "number": 24,
+          "text": "def initialize(database: Path) -> None:"
+        },
+        {
+          "number": 25,
+          "text": "    database.parent.mkdir(parents=True, exist_ok=True)"
+        },
+        {
+          "number": 26,
+          "text": "    schema = Path(__file__).with_name(\"schema.sql\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "number": 27,
+          "text": "    with closing(connect(database)) as connection:"
+        },
+        {
+          "number": 28,
+          "text": "        connection.executescript(schema)"
+        }
+      ]
+    },
+    "ev_charge": {
+      "id": "ev_charge",
+      "source": "repo",
+      "path": "orders.py",
+      "line": 31,
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "end_line": 33,
+      "symbol": "charge",
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "31: def charge(order: Order, *, decline: bool = False) -> int:\n32:     \"\"\"Return the simulated charge amount in minor currency units.\"\"\"\n33:     return 0 if decline else order.total",
+      "excerpt_start": 31,
+      "excerpt_end": 33,
+      "excerpt_lines": [
+        {
+          "number": 31,
+          "text": "def charge(order: Order, *, decline: bool = False) -> int:"
+        },
+        {
+          "number": 32,
+          "text": "    \"\"\"Return the simulated charge amount in minor currency units.\"\"\""
+        },
+        {
+          "number": 33,
+          "text": "    return 0 if decline else order.total"
+        }
+      ]
+    },
+    "ev_lookup": {
+      "id": "ev_lookup",
+      "source": "repo",
+      "path": "orders.py",
+      "line": 36,
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "end_line": 43,
+      "symbol": "lookup",
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "36: def lookup(connection: sqlite3.Connection, order_id: str) -> dict | None:\n37:     row = connection.execute(\n38:         \"SELECT orders.id, orders.total, orders.status, payments.charged \"\n39:         \"FROM orders LEFT JOIN payments ON orders.id = payments.order_id \"\n40:         \"WHERE orders.id = ?\",\n41:         (order_id,),\n42:     ).fetchone()\n43:     return dict(row) if row else None",
+      "excerpt_start": 36,
+      "excerpt_end": 43,
+      "excerpt_lines": [
+        {
+          "number": 36,
+          "text": "def lookup(connection: sqlite3.Connection, order_id: str) -> dict | None:"
+        },
+        {
+          "number": 37,
+          "text": "    row = connection.execute("
+        },
+        {
+          "number": 38,
+          "text": "        \"SELECT orders.id, orders.total, orders.status, payments.charged \""
+        },
+        {
+          "number": 39,
+          "text": "        \"FROM orders LEFT JOIN payments ON orders.id = payments.order_id \""
+        },
+        {
+          "number": 40,
+          "text": "        \"WHERE orders.id = ?\","
+        },
+        {
+          "number": 41,
+          "text": "        (order_id,),"
+        },
+        {
+          "number": 42,
+          "text": "    ).fetchone()"
+        },
+        {
+          "number": 43,
+          "text": "    return dict(row) if row else None"
+        }
+      ]
+    },
+    "ev_submit": {
+      "id": "ev_submit",
+      "source": "repo",
+      "path": "orders.py",
+      "line": 46,
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "end_line": 71,
+      "symbol": "submit",
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "46: def submit(order: Order, database: Path, *, decline: bool = False) -> dict:\n47:     if not order.id.strip() or type(order.total) is not int or order.total <= 0:\n48:         raise ValueError(\"Provide an order ID and a positive integer amount\")\n49: \n50:     with closing(connect(database)) as connection, connection:\n51:         connection.execute(\"BEGIN IMMEDIATE\")\n52:         existing = lookup(connection, order.id)\n53:         if existing is not None:\n54:             if existing[\"total\"] != order.total:\n55:                 raise ValueError(\"The order ID already belongs to a different amount\")\n56:             return existing\n57: \n58:         connection.execute(\n59:             \"INSERT INTO orders (id, total, status) VALUES (?, ?, 'pending')\",\n60:             (order.id, order.total),\n61:         )\n62:         charged = charge(order, decline=decline)\n63:         status = \"paid\" if charged else \"declined\"\n64:         connection.execute(\n65:             \"INSERT INTO payments (order_id, charged) VALUES (?, ?)\",\n66:             (order.id, charged),\n67:         )\n68:         connection.execute(\n69:             \"UPDATE orders SET status = ? WHERE id = ?\", (status, order.id)\n70:         )\n71:         return {\"id\": order.id, \"total\": order.total, \"status\": status, \"charged\": charged}",
+      "excerpt_start": 46,
+      "excerpt_end": 71,
+      "excerpt_lines": [
+        {
+          "number": 46,
+          "text": "def submit(order: Order, database: Path, *, decline: bool = False) -> dict:"
+        },
+        {
+          "number": 47,
+          "text": "    if not order.id.strip() or type(order.total) is not int or order.total <= 0:"
+        },
+        {
+          "number": 48,
+          "text": "        raise ValueError(\"Provide an order ID and a positive integer amount\")"
+        },
+        {
+          "number": 49,
+          "text": ""
+        },
+        {
+          "number": 50,
+          "text": "    with closing(connect(database)) as connection, connection:"
+        },
+        {
+          "number": 51,
+          "text": "        connection.execute(\"BEGIN IMMEDIATE\")"
+        },
+        {
+          "number": 52,
+          "text": "        existing = lookup(connection, order.id)"
+        },
+        {
+          "number": 53,
+          "text": "        if existing is not None:"
+        },
+        {
+          "number": 54,
+          "text": "            if existing[\"total\"] != order.total:"
+        },
+        {
+          "number": 55,
+          "text": "                raise ValueError(\"The order ID already belongs to a different amount\")"
+        },
+        {
+          "number": 56,
+          "text": "            return existing"
+        },
+        {
+          "number": 57,
+          "text": ""
+        },
+        {
+          "number": 58,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 59,
+          "text": "            \"INSERT INTO orders (id, total, status) VALUES (?, ?, 'pending')\","
+        },
+        {
+          "number": 60,
+          "text": "            (order.id, order.total),"
+        },
+        {
+          "number": 61,
+          "text": "        )"
+        },
+        {
+          "number": 62,
+          "text": "        charged = charge(order, decline=decline)"
+        },
+        {
+          "number": 63,
+          "text": "        status = \"paid\" if charged else \"declined\""
+        },
+        {
+          "number": 64,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 65,
+          "text": "            \"INSERT INTO payments (order_id, charged) VALUES (?, ?)\","
+        },
+        {
+          "number": 66,
+          "text": "            (order.id, charged),"
+        },
+        {
+          "number": 67,
+          "text": "        )"
+        },
+        {
+          "number": 68,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 69,
+          "text": "            \"UPDATE orders SET status = ? WHERE id = ?\", (status, order.id)"
+        },
+        {
+          "number": 70,
+          "text": "        )"
+        },
+        {
+          "number": 71,
+          "text": "        return {\"id\": order.id, \"total\": order.total, \"status\": status, \"charged\": charged}"
+        }
+      ]
+    },
+    "ev_cli": {
+      "id": "ev_cli",
+      "source": "repo",
+      "path": "orders.py",
+      "line": 74,
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "end_line": 98,
+      "symbol": "main",
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "74: def main() -> int:\n75:     parser = argparse.ArgumentParser(description=__doc__)\n76:     parser.add_argument(\n77:         \"--db\", type=Path, default=Path(__file__).parent / \".cache/demo/orders.sqlite3\"\n78:     )\n79:     commands = parser.add_subparsers(dest=\"command\", required=True)\n80:     submit_command = commands.add_parser(\"submit\", help=\"Submit or replay an order\")\n81:     submit_command.add_argument(\"order_id\")\n82:     submit_command.add_argument(\"total\", type=int)\n83:     submit_command.add_argument(\"--decline\", action=\"store_true\")\n84:     status_command = commands.add_parser(\"status\", help=\"Look up an order\")\n85:     status_command.add_argument(\"order_id\")\n86:     args = parser.parse_args()\n87: \n88:     try:\n89:         initialize(args.db)\n90:         if args.command == \"submit\":\n91:             result = submit(Order(args.order_id, args.total), args.db, decline=args.decline)\n92:         else:\n93:             with closing(connect(args.db)) as connection:\n94:                 result = lookup(connection, args.order_id)\n95:             if result is None:\n96:                 parser.exit(1, \"Order not found\\n\")\n97:     except (ValueError, sqlite3.Error) as error:\n98:         parser.exit(1, f\"{error}\\n\")",
+      "excerpt_start": 74,
+      "excerpt_end": 98,
+      "excerpt_lines": [
+        {
+          "number": 74,
+          "text": "def main() -> int:"
+        },
+        {
+          "number": 75,
+          "text": "    parser = argparse.ArgumentParser(description=__doc__)"
+        },
+        {
+          "number": 76,
+          "text": "    parser.add_argument("
+        },
+        {
+          "number": 77,
+          "text": "        \"--db\", type=Path, default=Path(__file__).parent / \".cache/demo/orders.sqlite3\""
+        },
+        {
+          "number": 78,
+          "text": "    )"
+        },
+        {
+          "number": 79,
+          "text": "    commands = parser.add_subparsers(dest=\"command\", required=True)"
+        },
+        {
+          "number": 80,
+          "text": "    submit_command = commands.add_parser(\"submit\", help=\"Submit or replay an order\")"
+        },
+        {
+          "number": 81,
+          "text": "    submit_command.add_argument(\"order_id\")"
+        },
+        {
+          "number": 82,
+          "text": "    submit_command.add_argument(\"total\", type=int)"
+        },
+        {
+          "number": 83,
+          "text": "    submit_command.add_argument(\"--decline\", action=\"store_true\")"
+        },
+        {
+          "number": 84,
+          "text": "    status_command = commands.add_parser(\"status\", help=\"Look up an order\")"
+        },
+        {
+          "number": 85,
+          "text": "    status_command.add_argument(\"order_id\")"
+        },
+        {
+          "number": 86,
+          "text": "    args = parser.parse_args()"
+        },
+        {
+          "number": 87,
+          "text": ""
+        },
+        {
+          "number": 88,
+          "text": "    try:"
+        },
+        {
+          "number": 89,
+          "text": "        initialize(args.db)"
+        },
+        {
+          "number": 90,
+          "text": "        if args.command == \"submit\":"
+        },
+        {
+          "number": 91,
+          "text": "            result = submit(Order(args.order_id, args.total), args.db, decline=args.decline)"
+        },
+        {
+          "number": 92,
+          "text": "        else:"
+        },
+        {
+          "number": 93,
+          "text": "            with closing(connect(args.db)) as connection:"
+        },
+        {
+          "number": 94,
+          "text": "                result = lookup(connection, args.order_id)"
+        },
+        {
+          "number": 95,
+          "text": "            if result is None:"
+        },
+        {
+          "number": 96,
+          "text": "                parser.exit(1, \"Order not found\\n\")"
+        },
+        {
+          "number": 97,
+          "text": "    except (ValueError, sqlite3.Error) as error:"
+        },
+        {
+          "number": 98,
+          "text": "        parser.exit(1, f\"{error}\\n\")"
+        }
+      ]
+    },
+    "ev_ddl": {
+      "id": "ev_ddl",
+      "source": "repo",
+      "path": "schema.sql",
+      "line": 1,
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "end_line": 11,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "1: CREATE TABLE IF NOT EXISTS orders (\n2:     id TEXT NOT NULL PRIMARY KEY,\n3:     total INTEGER NOT NULL CHECK (total > 0),\n4:     status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))\n5: );\n6: \n7: CREATE TABLE IF NOT EXISTS payments (\n8:     order_id TEXT NOT NULL PRIMARY KEY,\n9:     charged INTEGER NOT NULL CHECK (charged >= 0),\n10:     FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT\n11: );",
+      "excerpt_start": 1,
+      "excerpt_end": 11,
+      "excerpt_lines": [
+        {
+          "number": 1,
+          "text": "CREATE TABLE IF NOT EXISTS orders ("
+        },
+        {
+          "number": 2,
+          "text": "    id TEXT NOT NULL PRIMARY KEY,"
+        },
+        {
+          "number": 3,
+          "text": "    total INTEGER NOT NULL CHECK (total > 0),"
+        },
+        {
+          "number": 4,
+          "text": "    status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))"
+        },
+        {
+          "number": 5,
+          "text": ");"
+        },
+        {
+          "number": 6,
+          "text": ""
+        },
+        {
+          "number": 7,
+          "text": "CREATE TABLE IF NOT EXISTS payments ("
+        },
+        {
+          "number": 8,
+          "text": "    order_id TEXT NOT NULL PRIMARY KEY,"
+        },
+        {
+          "number": 9,
+          "text": "    charged INTEGER NOT NULL CHECK (charged >= 0),"
+        },
+        {
+          "number": 10,
+          "text": "    FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT"
+        },
+        {
+          "number": 11,
+          "text": ");"
+        }
+      ]
+    },
+    "ev_fact_1ebd60f1953d7c6fb8e600b5": {
+      "id": "ev_fact_1ebd60f1953d7c6fb8e600b5",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 1,
+      "end_line": 5,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "1: CREATE TABLE IF NOT EXISTS orders (\n2:     id TEXT NOT NULL PRIMARY KEY,\n3:     total INTEGER NOT NULL CHECK (total > 0),\n4:     status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))\n5: );",
+      "excerpt_start": 1,
+      "excerpt_end": 5,
+      "excerpt_lines": [
+        {
+          "number": 1,
+          "text": "CREATE TABLE IF NOT EXISTS orders ("
+        },
+        {
+          "number": 2,
+          "text": "    id TEXT NOT NULL PRIMARY KEY,"
+        },
+        {
+          "number": 3,
+          "text": "    total INTEGER NOT NULL CHECK (total > 0),"
+        },
+        {
+          "number": 4,
+          "text": "    status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))"
+        },
+        {
+          "number": 5,
+          "text": ");"
+        }
+      ]
+    },
+    "ev_fact_0f70741ac5f9960f93e0c8fd": {
+      "id": "ev_fact_0f70741ac5f9960f93e0c8fd",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 4,
+      "end_line": 4,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "4:     status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))",
+      "excerpt_start": 4,
+      "excerpt_end": 4,
+      "excerpt_lines": [
+        {
+          "number": 4,
+          "text": "    status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))"
+        }
+      ]
+    },
+    "ev_fact_57a7cda37463f4b2c30c98a8": {
+      "id": "ev_fact_57a7cda37463f4b2c30c98a8",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 3,
+      "end_line": 3,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "3:     total INTEGER NOT NULL CHECK (total > 0),",
+      "excerpt_start": 3,
+      "excerpt_end": 3,
+      "excerpt_lines": [
+        {
+          "number": 3,
+          "text": "    total INTEGER NOT NULL CHECK (total > 0),"
+        }
+      ]
+    },
+    "ev_fact_598a29aca11256f33f54ccbe": {
+      "id": "ev_fact_598a29aca11256f33f54ccbe",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 3,
+      "end_line": 3,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "3:     total INTEGER NOT NULL CHECK (total > 0),",
+      "excerpt_start": 3,
+      "excerpt_end": 3,
+      "excerpt_lines": [
+        {
+          "number": 3,
+          "text": "    total INTEGER NOT NULL CHECK (total > 0),"
+        }
+      ]
+    },
+    "ev_fact_8fc979846c713f65c1d4a918": {
+      "id": "ev_fact_8fc979846c713f65c1d4a918",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 2,
+      "end_line": 2,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "2:     id TEXT NOT NULL PRIMARY KEY,",
+      "excerpt_start": 2,
+      "excerpt_end": 2,
+      "excerpt_lines": [
+        {
+          "number": 2,
+          "text": "    id TEXT NOT NULL PRIMARY KEY,"
+        }
+      ]
+    },
+    "ev_fact_903bf5848434851f8428235e": {
+      "id": "ev_fact_903bf5848434851f8428235e",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 4,
+      "end_line": 4,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "4:     status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))",
+      "excerpt_start": 4,
+      "excerpt_end": 4,
+      "excerpt_lines": [
+        {
+          "number": 4,
+          "text": "    status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))"
+        }
+      ]
+    },
+    "ev_fact_9309d3b8f1856824189c6ffe": {
+      "id": "ev_fact_9309d3b8f1856824189c6ffe",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 2,
+      "end_line": 2,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "2:     id TEXT NOT NULL PRIMARY KEY,",
+      "excerpt_start": 2,
+      "excerpt_end": 2,
+      "excerpt_lines": [
+        {
+          "number": 2,
+          "text": "    id TEXT NOT NULL PRIMARY KEY,"
+        }
+      ]
+    },
+    "ev_fact_9a3a0551bdedf7e16df1dffb": {
+      "id": "ev_fact_9a3a0551bdedf7e16df1dffb",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 4,
+      "end_line": 4,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "4:     status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))",
+      "excerpt_start": 4,
+      "excerpt_end": 4,
+      "excerpt_lines": [
+        {
+          "number": 4,
+          "text": "    status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'declined'))"
+        }
+      ]
+    },
+    "ev_fact_cb1fcbc91c52db575c0e1511": {
+      "id": "ev_fact_cb1fcbc91c52db575c0e1511",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 2,
+      "end_line": 2,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "2:     id TEXT NOT NULL PRIMARY KEY,",
+      "excerpt_start": 2,
+      "excerpt_end": 2,
+      "excerpt_lines": [
+        {
+          "number": 2,
+          "text": "    id TEXT NOT NULL PRIMARY KEY,"
+        }
+      ]
+    },
+    "ev_fact_e04148a87b9f316bbfde1a9a": {
+      "id": "ev_fact_e04148a87b9f316bbfde1a9a",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 3,
+      "end_line": 3,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "3:     total INTEGER NOT NULL CHECK (total > 0),",
+      "excerpt_start": 3,
+      "excerpt_end": 3,
+      "excerpt_lines": [
+        {
+          "number": 3,
+          "text": "    total INTEGER NOT NULL CHECK (total > 0),"
+        }
+      ]
+    },
+    "ev_fact_9b6313b43a55cd565f7015ca": {
+      "id": "ev_fact_9b6313b43a55cd565f7015ca",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 7,
+      "end_line": 11,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "7: CREATE TABLE IF NOT EXISTS payments (\n8:     order_id TEXT NOT NULL PRIMARY KEY,\n9:     charged INTEGER NOT NULL CHECK (charged >= 0),\n10:     FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT\n11: );",
+      "excerpt_start": 7,
+      "excerpt_end": 11,
+      "excerpt_lines": [
+        {
+          "number": 7,
+          "text": "CREATE TABLE IF NOT EXISTS payments ("
+        },
+        {
+          "number": 8,
+          "text": "    order_id TEXT NOT NULL PRIMARY KEY,"
+        },
+        {
+          "number": 9,
+          "text": "    charged INTEGER NOT NULL CHECK (charged >= 0),"
+        },
+        {
+          "number": 10,
+          "text": "    FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT"
+        },
+        {
+          "number": 11,
+          "text": ");"
+        }
+      ]
+    },
+    "ev_fact_540b86461aceb925d1062a9f": {
+      "id": "ev_fact_540b86461aceb925d1062a9f",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 10,
+      "end_line": 10,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "10:     FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT",
+      "excerpt_start": 10,
+      "excerpt_end": 10,
+      "excerpt_lines": [
+        {
+          "number": 10,
+          "text": "    FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT"
+        }
+      ]
+    },
+    "ev_fact_65de09175b3681399405707b": {
+      "id": "ev_fact_65de09175b3681399405707b",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 8,
+      "end_line": 8,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "8:     order_id TEXT NOT NULL PRIMARY KEY,",
+      "excerpt_start": 8,
+      "excerpt_end": 8,
+      "excerpt_lines": [
+        {
+          "number": 8,
+          "text": "    order_id TEXT NOT NULL PRIMARY KEY,"
+        }
+      ]
+    },
+    "ev_fact_6c7769b478b53c9b6bf372c0": {
+      "id": "ev_fact_6c7769b478b53c9b6bf372c0",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 9,
+      "end_line": 9,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "9:     charged INTEGER NOT NULL CHECK (charged >= 0),",
+      "excerpt_start": 9,
+      "excerpt_end": 9,
+      "excerpt_lines": [
+        {
+          "number": 9,
+          "text": "    charged INTEGER NOT NULL CHECK (charged >= 0),"
+        }
+      ]
+    },
+    "ev_fact_927bae360737bd24c3f715b8": {
+      "id": "ev_fact_927bae360737bd24c3f715b8",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 9,
+      "end_line": 9,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "9:     charged INTEGER NOT NULL CHECK (charged >= 0),",
+      "excerpt_start": 9,
+      "excerpt_end": 9,
+      "excerpt_lines": [
+        {
+          "number": 9,
+          "text": "    charged INTEGER NOT NULL CHECK (charged >= 0),"
+        }
+      ]
+    },
+    "ev_fact_9c799b62303f3e754533798a": {
+      "id": "ev_fact_9c799b62303f3e754533798a",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 8,
+      "end_line": 8,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "8:     order_id TEXT NOT NULL PRIMARY KEY,",
+      "excerpt_start": 8,
+      "excerpt_end": 8,
+      "excerpt_lines": [
+        {
+          "number": 8,
+          "text": "    order_id TEXT NOT NULL PRIMARY KEY,"
+        }
+      ]
+    },
+    "ev_fact_c3e6558fb3fadf477aaa202d": {
+      "id": "ev_fact_c3e6558fb3fadf477aaa202d",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 8,
+      "end_line": 8,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "8:     order_id TEXT NOT NULL PRIMARY KEY,",
+      "excerpt_start": 8,
+      "excerpt_end": 8,
+      "excerpt_lines": [
+        {
+          "number": 8,
+          "text": "    order_id TEXT NOT NULL PRIMARY KEY,"
+        }
+      ]
+    },
+    "ev_fact_c51f29216b8410fc8ecaa42d": {
+      "id": "ev_fact_c51f29216b8410fc8ecaa42d",
+      "source": "repo",
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "line": 9,
+      "end_line": 9,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "9:     charged INTEGER NOT NULL CHECK (charged >= 0),",
+      "excerpt_start": 9,
+      "excerpt_end": 9,
+      "excerpt_lines": [
+        {
+          "number": 9,
+          "text": "    charged INTEGER NOT NULL CHECK (charged >= 0),"
+        }
+      ]
+    },
+    "ev_fact_c581f100c06252a65ba9b0f6": {
+      "id": "ev_fact_c581f100c06252a65ba9b0f6",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "line": 12,
+      "end_line": 14,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "12: class Order:\n13:     id: str\n14:     total: int",
+      "excerpt_start": 12,
+      "excerpt_end": 14,
+      "excerpt_lines": [
+        {
+          "number": 12,
+          "text": "class Order:"
+        },
+        {
+          "number": 13,
+          "text": "    id: str"
+        },
+        {
+          "number": 14,
+          "text": "    total: int"
+        }
+      ]
+    },
+    "ev_fact_21b6922afa60cbc51da6b429": {
+      "id": "ev_fact_21b6922afa60cbc51da6b429",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "line": 13,
+      "end_line": 13,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "13:     id: str",
+      "excerpt_start": 13,
+      "excerpt_end": 13,
+      "excerpt_lines": [
+        {
+          "number": 13,
+          "text": "    id: str"
+        }
+      ]
+    },
+    "ev_fact_e51e0986f12e0a14a742b399": {
+      "id": "ev_fact_e51e0986f12e0a14a742b399",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "line": 14,
+      "end_line": 14,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "14:     total: int",
+      "excerpt_start": 14,
+      "excerpt_end": 14,
+      "excerpt_lines": [
+        {
+          "number": 14,
+          "text": "    total: int"
+        }
+      ]
+    },
+    "ev_fact_36d506449ad9c0a046f42217": {
+      "id": "ev_fact_36d506449ad9c0a046f42217",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "line": 1,
+      "end_line": 104,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "1: \"\"\"Run the order demo with SQLite and a simulated payment provider.\"\"\"\n2: \n3: import argparse\n4: import json\n5: import sqlite3\n6: from contextlib import closing\n7: from dataclasses import dataclass\n8: from pathlib import Path\n9: \n10: \n11: @dataclass(frozen=True)\n12: class Order:\n13:     id: str\n14:     total: int\n15: \n16: \n17: def connect(database: Path) -> sqlite3.Connection:\n18:     connection = sqlite3.connect(database)\n19:     connection.row_factory = sqlite3.Row\n20:     connection.execute(\"PRAGMA foreign_keys = ON\")\n21:     return connection\n22: \n23: \n24: def initialize(database: Path) -> None:\n25:     database.parent.mkdir(parents=True, exist_ok=True)\n26:     schema = Path(__file__).with_name(\"schema.sql\").read_text(encoding=\"utf-8\")\n27:     with closing(connect(database)) as connection:\n28:         connection.executescript(schema)\n29: \n30: \n31: def charge(order: Order, *, decline: bool = False) -> int:\n32:     \"\"\"Return the simulated charge amount in minor currency units.\"\"\"\n33:     return 0 if decline else order.total\n34: \n35: \n36: def lookup(connection: sqlite3.Connection, order_id: str) -> dict | None:\n37:     row = connection.execute(\n38:         \"SELECT orders.id, orders.total, orders.status, payments.charged \"\n39:         \"FROM orders LEFT JOIN payments ON orders.id = payments.order_id \"\n40:         \"WHERE orders.id = ?\",\n41:         (order_id,),\n42:     ).fetchone()\n43:     return dict(row) if row else None\n44: \n45: \n46: def submit(order: Order, database: Path, *, decline: bool = False) -> dict:\n47:     if not order.id.strip() or type(order.total) is not int or order.total <= 0:\n48:         raise ValueError(\"Provide an order ID and a positive integer amount\")\n49: \n50:     with closing(connect(database)) as connection, connection:\n51:         connection.execute(\"BEGIN IMMEDIATE\")\n52:         existing = lookup(connection, order.id)\n53:         if existing is not None:\n54:             if existing[\"total\"] != order.total:\n55:                 raise ValueError(\"The order ID already belongs to a different amount\")\n56:             return existing\n57: \n58:         connection.execute(\n59:             \"INSERT INTO orders (id, total, status) VALUES (?, ?, 'pending')\",\n60:             (order.id, order.total),\n61:         )\n62:         charged = charge(order, decline=decline)\n63:         status = \"paid\" if charged else \"declined\"\n64:         connection.execute(\n65:             \"INSERT INTO payments (order_id, charged) VALUES (?, ?)\",\n66:             (order.id, charged),\n67:         )\n68:         connection.execute(\n69:             \"UPDATE orders SET status = ? WHERE id = ?\", (status, order.id)\n70:         )\n71:         return {\"id\": order.id, \"total\": order.total, \"status\": status, \"charged\": charged}\n72: \n73: \n74: def main() -> int:\n75:     parser = argparse.ArgumentParser(description=__doc__)\n76:     parser.add_argument(\n77:         \"--db\", type=Path, default=Path(__file__).parent / \".cache/demo/orders.sqlite3\"\n78:     )\n79:     commands = parser.add_subparsers(dest=\"command\", required=True)\n80:     submit_command = commands.add_parser(\"submit\", help=\"Submit or replay an order\")\n81:     submit_command.add_argument(\"order_id\")\n82:     submit_command.add_argument(\"total\", type=int)\n83:     submit_command.add_argument(\"--decline\", action=\"store_true\")\n84:     status_command = commands.add_parser(\"status\", help=\"Look up an order\")\n85:     status_command.add_argument(\"order_id\")\n86:     args = parser.parse_args()\n87: \n88:     try:\n89:         initialize(args.db)\n90:         if args.command == \"submit\":\n91:             result = submit(Order(args.order_id, args.total), args.db, decline=args.decline)\n92:         else:\n93:             with closing(connect(args.db)) as connection:\n94:                 result = lookup(connection, args.order_id)\n95:             if result is None:\n96:                 parser.exit(1, \"Order not found\\n\")\n97:     except (ValueError, sqlite3.Error) as error:\n98:         parser.exit(1, f\"{error}\\n\")\n99:     print(json.dumps(result, ensure_ascii=False))\n100:     return 0\n101: \n102: \n103: if __name__ == \"__main__\":\n104:     raise SystemExit(main())",
+      "excerpt_start": 1,
+      "excerpt_end": 104,
+      "excerpt_lines": [
+        {
+          "number": 1,
+          "text": "\"\"\"Run the order demo with SQLite and a simulated payment provider.\"\"\""
+        },
+        {
+          "number": 2,
+          "text": ""
+        },
+        {
+          "number": 3,
+          "text": "import argparse"
+        },
+        {
+          "number": 4,
+          "text": "import json"
+        },
+        {
+          "number": 5,
+          "text": "import sqlite3"
+        },
+        {
+          "number": 6,
+          "text": "from contextlib import closing"
+        },
+        {
+          "number": 7,
+          "text": "from dataclasses import dataclass"
+        },
+        {
+          "number": 8,
+          "text": "from pathlib import Path"
+        },
+        {
+          "number": 9,
+          "text": ""
+        },
+        {
+          "number": 10,
+          "text": ""
+        },
+        {
+          "number": 11,
+          "text": "@dataclass(frozen=True)"
+        },
+        {
+          "number": 12,
+          "text": "class Order:"
+        },
+        {
+          "number": 13,
+          "text": "    id: str"
+        },
+        {
+          "number": 14,
+          "text": "    total: int"
+        },
+        {
+          "number": 15,
+          "text": ""
+        },
+        {
+          "number": 16,
+          "text": ""
+        },
+        {
+          "number": 17,
+          "text": "def connect(database: Path) -> sqlite3.Connection:"
+        },
+        {
+          "number": 18,
+          "text": "    connection = sqlite3.connect(database)"
+        },
+        {
+          "number": 19,
+          "text": "    connection.row_factory = sqlite3.Row"
+        },
+        {
+          "number": 20,
+          "text": "    connection.execute(\"PRAGMA foreign_keys = ON\")"
+        },
+        {
+          "number": 21,
+          "text": "    return connection"
+        },
+        {
+          "number": 22,
+          "text": ""
+        },
+        {
+          "number": 23,
+          "text": ""
+        },
+        {
+          "number": 24,
+          "text": "def initialize(database: Path) -> None:"
+        },
+        {
+          "number": 25,
+          "text": "    database.parent.mkdir(parents=True, exist_ok=True)"
+        },
+        {
+          "number": 26,
+          "text": "    schema = Path(__file__).with_name(\"schema.sql\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "number": 27,
+          "text": "    with closing(connect(database)) as connection:"
+        },
+        {
+          "number": 28,
+          "text": "        connection.executescript(schema)"
+        },
+        {
+          "number": 29,
+          "text": ""
+        },
+        {
+          "number": 30,
+          "text": ""
+        },
+        {
+          "number": 31,
+          "text": "def charge(order: Order, *, decline: bool = False) -> int:"
+        },
+        {
+          "number": 32,
+          "text": "    \"\"\"Return the simulated charge amount in minor currency units.\"\"\""
+        },
+        {
+          "number": 33,
+          "text": "    return 0 if decline else order.total"
+        },
+        {
+          "number": 34,
+          "text": ""
+        },
+        {
+          "number": 35,
+          "text": ""
+        },
+        {
+          "number": 36,
+          "text": "def lookup(connection: sqlite3.Connection, order_id: str) -> dict | None:"
+        },
+        {
+          "number": 37,
+          "text": "    row = connection.execute("
+        },
+        {
+          "number": 38,
+          "text": "        \"SELECT orders.id, orders.total, orders.status, payments.charged \""
+        },
+        {
+          "number": 39,
+          "text": "        \"FROM orders LEFT JOIN payments ON orders.id = payments.order_id \""
+        },
+        {
+          "number": 40,
+          "text": "        \"WHERE orders.id = ?\","
+        },
+        {
+          "number": 41,
+          "text": "        (order_id,),"
+        },
+        {
+          "number": 42,
+          "text": "    ).fetchone()"
+        },
+        {
+          "number": 43,
+          "text": "    return dict(row) if row else None"
+        },
+        {
+          "number": 44,
+          "text": ""
+        },
+        {
+          "number": 45,
+          "text": ""
+        },
+        {
+          "number": 46,
+          "text": "def submit(order: Order, database: Path, *, decline: bool = False) -> dict:"
+        },
+        {
+          "number": 47,
+          "text": "    if not order.id.strip() or type(order.total) is not int or order.total <= 0:"
+        },
+        {
+          "number": 48,
+          "text": "        raise ValueError(\"Provide an order ID and a positive integer amount\")"
+        },
+        {
+          "number": 49,
+          "text": ""
+        },
+        {
+          "number": 50,
+          "text": "    with closing(connect(database)) as connection, connection:"
+        },
+        {
+          "number": 51,
+          "text": "        connection.execute(\"BEGIN IMMEDIATE\")"
+        },
+        {
+          "number": 52,
+          "text": "        existing = lookup(connection, order.id)"
+        },
+        {
+          "number": 53,
+          "text": "        if existing is not None:"
+        },
+        {
+          "number": 54,
+          "text": "            if existing[\"total\"] != order.total:"
+        },
+        {
+          "number": 55,
+          "text": "                raise ValueError(\"The order ID already belongs to a different amount\")"
+        },
+        {
+          "number": 56,
+          "text": "            return existing"
+        },
+        {
+          "number": 57,
+          "text": ""
+        },
+        {
+          "number": 58,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 59,
+          "text": "            \"INSERT INTO orders (id, total, status) VALUES (?, ?, 'pending')\","
+        },
+        {
+          "number": 60,
+          "text": "            (order.id, order.total),"
+        },
+        {
+          "number": 61,
+          "text": "        )"
+        },
+        {
+          "number": 62,
+          "text": "        charged = charge(order, decline=decline)"
+        },
+        {
+          "number": 63,
+          "text": "        status = \"paid\" if charged else \"declined\""
+        },
+        {
+          "number": 64,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 65,
+          "text": "            \"INSERT INTO payments (order_id, charged) VALUES (?, ?)\","
+        },
+        {
+          "number": 66,
+          "text": "            (order.id, charged),"
+        },
+        {
+          "number": 67,
+          "text": "        )"
+        },
+        {
+          "number": 68,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 69,
+          "text": "            \"UPDATE orders SET status = ? WHERE id = ?\", (status, order.id)"
+        },
+        {
+          "number": 70,
+          "text": "        )"
+        },
+        {
+          "number": 71,
+          "text": "        return {\"id\": order.id, \"total\": order.total, \"status\": status, \"charged\": charged}"
+        },
+        {
+          "number": 72,
+          "text": ""
+        },
+        {
+          "number": 73,
+          "text": ""
+        },
+        {
+          "number": 74,
+          "text": "def main() -> int:"
+        },
+        {
+          "number": 75,
+          "text": "    parser = argparse.ArgumentParser(description=__doc__)"
+        },
+        {
+          "number": 76,
+          "text": "    parser.add_argument("
+        },
+        {
+          "number": 77,
+          "text": "        \"--db\", type=Path, default=Path(__file__).parent / \".cache/demo/orders.sqlite3\""
+        },
+        {
+          "number": 78,
+          "text": "    )"
+        },
+        {
+          "number": 79,
+          "text": "    commands = parser.add_subparsers(dest=\"command\", required=True)"
+        },
+        {
+          "number": 80,
+          "text": "    submit_command = commands.add_parser(\"submit\", help=\"Submit or replay an order\")"
+        },
+        {
+          "number": 81,
+          "text": "    submit_command.add_argument(\"order_id\")"
+        },
+        {
+          "number": 82,
+          "text": "    submit_command.add_argument(\"total\", type=int)"
+        },
+        {
+          "number": 83,
+          "text": "    submit_command.add_argument(\"--decline\", action=\"store_true\")"
+        },
+        {
+          "number": 84,
+          "text": "    status_command = commands.add_parser(\"status\", help=\"Look up an order\")"
+        },
+        {
+          "number": 85,
+          "text": "    status_command.add_argument(\"order_id\")"
+        },
+        {
+          "number": 86,
+          "text": "    args = parser.parse_args()"
+        },
+        {
+          "number": 87,
+          "text": ""
+        },
+        {
+          "number": 88,
+          "text": "    try:"
+        },
+        {
+          "number": 89,
+          "text": "        initialize(args.db)"
+        },
+        {
+          "number": 90,
+          "text": "        if args.command == \"submit\":"
+        },
+        {
+          "number": 91,
+          "text": "            result = submit(Order(args.order_id, args.total), args.db, decline=args.decline)"
+        },
+        {
+          "number": 92,
+          "text": "        else:"
+        },
+        {
+          "number": 93,
+          "text": "            with closing(connect(args.db)) as connection:"
+        },
+        {
+          "number": 94,
+          "text": "                result = lookup(connection, args.order_id)"
+        },
+        {
+          "number": 95,
+          "text": "            if result is None:"
+        },
+        {
+          "number": 96,
+          "text": "                parser.exit(1, \"Order not found\\n\")"
+        },
+        {
+          "number": 97,
+          "text": "    except (ValueError, sqlite3.Error) as error:"
+        },
+        {
+          "number": 98,
+          "text": "        parser.exit(1, f\"{error}\\n\")"
+        },
+        {
+          "number": 99,
+          "text": "    print(json.dumps(result, ensure_ascii=False))"
+        },
+        {
+          "number": 100,
+          "text": "    return 0"
+        },
+        {
+          "number": 101,
+          "text": ""
+        },
+        {
+          "number": 102,
+          "text": ""
+        },
+        {
+          "number": 103,
+          "text": "if __name__ == \"__main__\":"
+        },
+        {
+          "number": 104,
+          "text": "    raise SystemExit(main())"
+        }
+      ]
+    },
+    "ev_fact_0c18c6debaafbde6eca3b7df": {
+      "id": "ev_fact_0c18c6debaafbde6eca3b7df",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "line": 46,
+      "end_line": 71,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "46: def submit(order: Order, database: Path, *, decline: bool = False) -> dict:\n47:     if not order.id.strip() or type(order.total) is not int or order.total <= 0:\n48:         raise ValueError(\"Provide an order ID and a positive integer amount\")\n49: \n50:     with closing(connect(database)) as connection, connection:\n51:         connection.execute(\"BEGIN IMMEDIATE\")\n52:         existing = lookup(connection, order.id)\n53:         if existing is not None:\n54:             if existing[\"total\"] != order.total:\n55:                 raise ValueError(\"The order ID already belongs to a different amount\")\n56:             return existing\n57: \n58:         connection.execute(\n59:             \"INSERT INTO orders (id, total, status) VALUES (?, ?, 'pending')\",\n60:             (order.id, order.total),\n61:         )\n62:         charged = charge(order, decline=decline)\n63:         status = \"paid\" if charged else \"declined\"\n64:         connection.execute(\n65:             \"INSERT INTO payments (order_id, charged) VALUES (?, ?)\",\n66:             (order.id, charged),\n67:         )\n68:         connection.execute(\n69:             \"UPDATE orders SET status = ? WHERE id = ?\", (status, order.id)\n70:         )\n71:         return {\"id\": order.id, \"total\": order.total, \"status\": status, \"charged\": charged}",
+      "excerpt_start": 46,
+      "excerpt_end": 71,
+      "excerpt_lines": [
+        {
+          "number": 46,
+          "text": "def submit(order: Order, database: Path, *, decline: bool = False) -> dict:"
+        },
+        {
+          "number": 47,
+          "text": "    if not order.id.strip() or type(order.total) is not int or order.total <= 0:"
+        },
+        {
+          "number": 48,
+          "text": "        raise ValueError(\"Provide an order ID and a positive integer amount\")"
+        },
+        {
+          "number": 49,
+          "text": ""
+        },
+        {
+          "number": 50,
+          "text": "    with closing(connect(database)) as connection, connection:"
+        },
+        {
+          "number": 51,
+          "text": "        connection.execute(\"BEGIN IMMEDIATE\")"
+        },
+        {
+          "number": 52,
+          "text": "        existing = lookup(connection, order.id)"
+        },
+        {
+          "number": 53,
+          "text": "        if existing is not None:"
+        },
+        {
+          "number": 54,
+          "text": "            if existing[\"total\"] != order.total:"
+        },
+        {
+          "number": 55,
+          "text": "                raise ValueError(\"The order ID already belongs to a different amount\")"
+        },
+        {
+          "number": 56,
+          "text": "            return existing"
+        },
+        {
+          "number": 57,
+          "text": ""
+        },
+        {
+          "number": 58,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 59,
+          "text": "            \"INSERT INTO orders (id, total, status) VALUES (?, ?, 'pending')\","
+        },
+        {
+          "number": 60,
+          "text": "            (order.id, order.total),"
+        },
+        {
+          "number": 61,
+          "text": "        )"
+        },
+        {
+          "number": 62,
+          "text": "        charged = charge(order, decline=decline)"
+        },
+        {
+          "number": 63,
+          "text": "        status = \"paid\" if charged else \"declined\""
+        },
+        {
+          "number": 64,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 65,
+          "text": "            \"INSERT INTO payments (order_id, charged) VALUES (?, ?)\","
+        },
+        {
+          "number": 66,
+          "text": "            (order.id, charged),"
+        },
+        {
+          "number": 67,
+          "text": "        )"
+        },
+        {
+          "number": 68,
+          "text": "        connection.execute("
+        },
+        {
+          "number": 69,
+          "text": "            \"UPDATE orders SET status = ? WHERE id = ?\", (status, order.id)"
+        },
+        {
+          "number": 70,
+          "text": "        )"
+        },
+        {
+          "number": 71,
+          "text": "        return {\"id\": order.id, \"total\": order.total, \"status\": status, \"charged\": charged}"
+        }
+      ]
+    },
+    "ev_fact_1cdf565d6e3f654c88de2f96": {
+      "id": "ev_fact_1cdf565d6e3f654c88de2f96",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "line": 31,
+      "end_line": 33,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "31: def charge(order: Order, *, decline: bool = False) -> int:\n32:     \"\"\"Return the simulated charge amount in minor currency units.\"\"\"\n33:     return 0 if decline else order.total",
+      "excerpt_start": 31,
+      "excerpt_end": 33,
+      "excerpt_lines": [
+        {
+          "number": 31,
+          "text": "def charge(order: Order, *, decline: bool = False) -> int:"
+        },
+        {
+          "number": 32,
+          "text": "    \"\"\"Return the simulated charge amount in minor currency units.\"\"\""
+        },
+        {
+          "number": 33,
+          "text": "    return 0 if decline else order.total"
+        }
+      ]
+    },
+    "ev_fact_eb69f61ffe0f08cf48750258": {
+      "id": "ev_fact_eb69f61ffe0f08cf48750258",
+      "source": "repo",
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "line": 36,
+      "end_line": 43,
+      "encoding": "utf-8",
+      "locator": "line",
+      "excerpt": "36: def lookup(connection: sqlite3.Connection, order_id: str) -> dict | None:\n37:     row = connection.execute(\n38:         \"SELECT orders.id, orders.total, orders.status, payments.charged \"\n39:         \"FROM orders LEFT JOIN payments ON orders.id = payments.order_id \"\n40:         \"WHERE orders.id = ?\",\n41:         (order_id,),\n42:     ).fetchone()\n43:     return dict(row) if row else None",
+      "excerpt_start": 36,
+      "excerpt_end": 43,
+      "excerpt_lines": [
+        {
+          "number": 36,
+          "text": "def lookup(connection: sqlite3.Connection, order_id: str) -> dict | None:"
+        },
+        {
+          "number": 37,
+          "text": "    row = connection.execute("
+        },
+        {
+          "number": 38,
+          "text": "        \"SELECT orders.id, orders.total, orders.status, payments.charged \""
+        },
+        {
+          "number": 39,
+          "text": "        \"FROM orders LEFT JOIN payments ON orders.id = payments.order_id \""
+        },
+        {
+          "number": 40,
+          "text": "        \"WHERE orders.id = ?\","
+        },
+        {
+          "number": 41,
+          "text": "        (order_id,),"
+        },
+        {
+          "number": 42,
+          "text": "    ).fetchone()"
+        },
+        {
+          "number": 43,
+          "text": "    return dict(row) if row else None"
+        }
+      ]
+    }
+  },
+  "source_inventory": {
+    "schema_version": 1,
+    "sources": {
+      "repo": {
+        "kind": "files",
+        "root": ".",
+        "backend": "git",
+        "git": {
+          "state": "available",
+          "head": "2a291659963659f9c2e430fcebe75f702220c947",
+          "branch": "main",
+          "source_prefix": "examples/archcoder-demo/",
+          "dirty": false,
+          "status": []
+        },
+        "files": {
+          ".gitignore": {
+            "kind": "file",
+            "sha256": "2816099658d6cbb1d4729ab9754bb6ac7a529a6188a88c9bef7d2b07589cb37f"
+          },
+          "orders.py": {
+            "kind": "file",
+            "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981"
+          },
+          "requirements.md": {
+            "kind": "file",
+            "sha256": "33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8"
+          },
+          "schema.sql": {
+            "kind": "file",
+            "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b"
+          }
+        }
+      }
+    }
+  },
+  "analysis": {
+    "status": "complete",
+    "scope": "订单 CLI 与 SQLite 实现，覆盖提交、模拟扣款、重复请求、查询和持久化记录。",
+    "errors": [],
+    "gaps": [],
+    "counts": {
+      "obligations": 3,
+      "covered": 3,
+      "unclassified_files": 0
+    },
+    "obligations": [
+      {
+        "id": "checkout",
+        "capability": "Order submission and charge",
+        "owner": "orders",
+        "core": true,
+        "entrypoints": [
+          "submit"
+        ],
+        "outcomes": [
+          "受理、扣款成功、扣款拒绝或金额冲突。"
+        ],
+        "state_owners": [
+          "SQLite orders 记录订单状态，payments 记录每单扣款结果。"
+        ],
+        "contracts": [
+          "按订单号复用已保存结果；金额使用整数最小货币单位。"
+        ],
+        "failure_paths": [
+          "金额冲突时拒绝请求；扣款拒绝时保存 declined。"
+        ],
+        "evidence_refs": [
+          "ev_submit",
+          "ev_lookup"
+        ],
+        "view_refs": [
+          "overview",
+          "containers",
+          "components",
+          "checkout",
+          "order_model"
+        ],
+        "code_detail": "Order fields explained in class view; control flow in checkout",
+        "diagram_needs": [
+          "class",
+          "sequence"
+        ],
+        "status": "covered",
+        "gaps": []
+      },
+      {
+        "id": "data",
+        "capability": "Order data contract",
+        "owner": "orders",
+        "core": true,
+        "entrypoints": [
+          "Order"
+        ],
+        "outcomes": [
+          "Integer amount declaration"
+        ],
+        "state_owners": [
+          "SQLite orders 记录订单状态，payments 记录每单扣款结果。"
+        ],
+        "contracts": [
+          "按订单号复用已保存结果；金额使用整数最小货币单位。"
+        ],
+        "failure_paths": [
+          "金额冲突时拒绝请求；扣款拒绝时保存 declined。"
+        ],
+        "evidence_refs": [
+          "ev_order"
+        ],
+        "view_refs": [
+          "order_model"
+        ],
+        "code_detail": "Order fields explained in class view; control flow in checkout",
+        "diagram_needs": [
+          "class"
+        ],
+        "status": "covered",
+        "gaps": []
+      },
+      {
+        "id": "persistence",
+        "capability": "持久化订单、扣款记录与状态查询",
+        "owner": "order_db",
+        "core": true,
+        "entrypoints": [
+          "订单提交与按订单号查询"
+        ],
+        "outcomes": [
+          "读取可见的订单状态和扣款结果"
+        ],
+        "state_owners": [
+          "SQLite 订单与扣款表"
+        ],
+        "contracts": [
+          "扣款记录的一对零或一关系和订单号外键"
+        ],
+        "failure_paths": [
+          "缺失订单返回查询失败；金额冲突保留原记录"
+        ],
+        "evidence_refs": [
+          "ev_ddl",
+          "ev_init",
+          "ev_submit"
+        ],
+        "view_refs": [
+          "order_data",
+          "order_lifecycle",
+          "order_model"
+        ],
+        "code_detail": "按订单号的 lookup 契约见 order_model，写路径见 checkout，字段见 schema.sql。",
+        "diagram_needs": [
+          "er",
+          "state",
+          "class"
+        ],
+        "status": "covered",
+        "gaps": []
+      }
+    ],
+    "diagram_assessments": [
+      {
+        "kind": "context",
+        "label": "系统上下文图",
+        "mandatory": true,
+        "decision": "required",
+        "question": "系统边界、用户与外部依赖是什么？",
+        "rationale": "Explain 系统边界、用户与外部依赖是什么？ within the declared order sample.",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [
+          "overview"
+        ],
+        "decision_label": "需要绘制"
+      },
+      {
+        "kind": "container",
+        "label": "容器图",
+        "mandatory": true,
+        "decision": "required",
+        "question": "逻辑应用、运行边界与存储如何协作？",
+        "rationale": "Explain 逻辑应用、运行边界与存储如何协作？ within the declared order sample.",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [
+          "containers"
+        ],
+        "decision_label": "需要绘制"
+      },
+      {
+        "kind": "component",
+        "label": "组件图",
+        "mandatory": true,
+        "decision": "required",
+        "question": "各应用的核心职责、接口和状态由哪些组件负责？",
+        "rationale": "Explain 各应用的核心职责、接口和状态由哪些组件负责？ within the declared order sample.",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [
+          "components"
+        ],
+        "decision_label": "需要绘制"
+      },
+      {
+        "kind": "class",
+        "label": "类图",
+        "mandatory": true,
+        "decision": "required",
+        "question": "核心逻辑与安全风险涉及哪些代码对象及其关系？",
+        "rationale": "Explain 核心逻辑与安全风险涉及哪些代码对象及其关系？ within the declared order sample.",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data",
+          "persistence"
+        ],
+        "view_refs": [
+          "order_model",
+          "payment_model"
+        ],
+        "decision_label": "需要绘制"
+      },
+      {
+        "kind": "sequence",
+        "label": "时序图",
+        "mandatory": true,
+        "decision": "required",
+        "question": "核心场景如何从入口完成，失败与异步交互怎样处理？",
+        "rationale": "Explain 核心场景如何从入口完成，失败与异步交互怎样处理？ within the declared order sample.",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [
+          "checkout"
+        ],
+        "decision_label": "需要绘制"
+      },
+      {
+        "kind": "state",
+        "label": "状态图",
+        "mandatory": false,
+        "decision": "required",
+        "question": "是否存在需要单独说明的生命周期与合法状态转换？",
+        "rationale": "明确订单状态及转换路径。",
+        "evidence_refs": [
+          "ev_ddl",
+          "ev_init",
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "persistence"
+        ],
+        "view_refs": [
+          "order_lifecycle"
+        ],
+        "decision_label": "需要绘制"
+      },
+      {
+        "kind": "data-flow",
+        "label": "数据流图",
+        "mandatory": false,
+        "decision": "covered-by-other",
+        "question": "数据转换、存储或信任边界是否需要独立解释？",
+        "rationale": "提交、金额读取与结果存储在 checkout 中有具体交互。",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [
+          "checkout"
+        ],
+        "decision_label": "已有图覆盖"
+      },
+      {
+        "kind": "deployment",
+        "label": "部署图",
+        "mandatory": false,
+        "decision": "not-applicable",
+        "question": "具体环境如何承载进程、实例与网络边界？",
+        "rationale": "The declared example has no environment or deployment topology to model.",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [],
+        "decision_label": "不适用"
+      },
+      {
+        "kind": "er",
+        "label": "数据模型图",
+        "mandatory": true,
+        "decision": "required",
+        "question": "是否存在数据库、文件或其他持久化存储，其字段、键、约束和关联规则是什么？",
+        "rationale": "SQLite 持久化字段和关系。",
+        "evidence_refs": [
+          "ev_ddl",
+          "ev_init",
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "persistence"
+        ],
+        "view_refs": [
+          "order_data"
+        ],
+        "decision_label": "需要绘制"
+      },
+      {
+        "kind": "activity",
+        "label": "活动图",
+        "mandatory": false,
+        "decision": "covered-by-other",
+        "question": "复杂分支、循环、并行与补偿流程是否需要独立解释？",
+        "rationale": "重复、冲突和首单分支在 checkout 中有具体交互。",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [
+          "checkout"
+        ],
+        "decision_label": "已有图覆盖"
+      },
+      {
+        "kind": "landscape",
+        "label": "系统全景图",
+        "mandatory": false,
+        "decision": "not-applicable",
+        "question": "范围是否跨多个独立系统及其所有者？",
+        "rationale": "One order-processing system; external caller is already in the context view.",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [],
+        "decision_label": "不适用"
+      },
+      {
+        "kind": "dynamic",
+        "label": "动态协作图",
+        "mandatory": false,
+        "decision": "covered-by-other",
+        "question": "是否有时序图尚未清晰表达的协作模式？",
+        "rationale": "Checkout sequence already explains the same submission/charge collaboration.",
+        "evidence_refs": [
+          "ev_submit"
+        ],
+        "obligation_refs": [
+          "checkout",
+          "data"
+        ],
+        "view_refs": [
+          "checkout"
+        ],
+        "decision_label": "已有图覆盖"
+      }
+    ],
+    "code_review": {
+      "security_status": "identified",
+      "rationale": "Repeated charging affects payment integrity; inspect submission and amount handling. This is a code-focus decision, not a vulnerability verdict.",
+      "evidence_refs": [
+        "ev_submit",
+        "ev_requirements"
+      ],
+      "security_obligation_refs": [
+        "checkout"
+      ],
+      "targets": [
+        {
+          "ref": "entity:submission",
+          "symbol": "orders.py:submit",
+          "role": "core-logic",
+          "rationale": "提交和查询在同一个模块内处理，覆盖扣款结果写入和状态读取。",
+          "evidence_refs": [
+            "ev_submit",
+            "ev_lookup"
+          ],
+          "view_refs": [
+            "order_model"
+          ],
+          "obligation_refs": [
+            "checkout",
+            "persistence"
+          ]
+        },
+        {
+          "ref": "entity:order",
+          "symbol": "Order",
+          "role": "core-logic",
+          "rationale": "Defines the order identifier and integer amount contract.",
+          "evidence_refs": [
+            "ev_order"
+          ],
+          "view_refs": [
+            "order_model"
+          ],
+          "obligation_refs": [
+            "data"
+          ]
+        },
+        {
+          "ref": "entity:submission",
+          "symbol": "orders.py:submit",
+          "role": "security-risk",
+          "rationale": "Handles repeated requests at the payment integrity boundary.",
+          "evidence_refs": [
+            "ev_submit"
+          ],
+          "view_refs": [
+            "order_model"
+          ],
+          "obligation_refs": [
+            "checkout"
+          ]
+        }
+      ]
+    },
+    "extraction": {
+      "status": "parsed",
+      "scope": "selected-files",
+      "files": 2,
+      "fact_counts": {
+        "branch": 11,
+        "call": 48,
+        "class": 1,
+        "column": 5,
+        "constraint": 10,
+        "field": 2,
+        "foreign-key": 1,
+        "function": 6,
+        "import": 6,
+        "module": 1,
+        "state-write": 14,
+        "table": 2
+      },
+      "bound_classes": [
+        "submission",
+        "order",
+        "charge_impl"
+      ],
+      "bound_tables": [
+        "order_rows",
+        "payment_rows"
+      ],
+      "diagnostics": [],
+      "note": "Declaration checks do not certify architecture boundaries or runtime behavior"
+    }
+  },
+  "update": {
+    "requested": "auto",
+    "strategy": "incremental",
+    "reasons": [],
+    "changes": [],
+    "affected_evidence": [],
+    "baseline": "accepted-analysis",
+    "rendered_revision": null,
+    "architecture_changes": [],
+    "render_arguments": [],
+    "requires_inspection": true,
+    "next_step": "Inspect changed evidence, classify new files and follow contracts into unchanged consumers before analysis-accept"
+  },
+  "code_files": {
+    "repo:requirements.md": {
+      "path": "requirements.md",
+      "sha256": "33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8",
+      "snapshot": "code/33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8.txt",
+      "page": "code/27c85e5f0043743a4e87a767.html",
+      "encoding": "utf-8",
+      "lines": 5
+    },
+    "repo:orders.py": {
+      "path": "orders.py",
+      "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981",
+      "snapshot": "code/96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981.txt",
+      "page": "code/6dfcdd08200b37b0566c612f.html",
+      "encoding": "utf-8",
+      "lines": 104
+    },
+    "repo:schema.sql": {
+      "path": "schema.sql",
+      "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b",
+      "snapshot": "code/cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b.txt",
+      "page": "code/41d25bdfb2402f15f547fb0f.html",
+      "encoding": "utf-8",
+      "lines": 11
+    }
+  },
+  "requirements": [
+    {
+      "id": "req_async",
+      "text": "提交订单后异步处理扣款。",
+      "source": "requirements.md:1",
+      "evidence_refs": [
+        "ev_requirements"
+      ],
+      "acceptance": [
+        {
+          "id": "ac_async",
+          "text": "提交路径发布持久化扣款事件，提交后由消费者执行扣款",
+          "verification": "static"
+        }
+      ]
+    },
+    {
+      "id": "req_unique",
+      "text": "相同订单不得重复扣款。",
+      "source": "requirements.md:2",
+      "evidence_refs": [
+        "ev_duplicate_req"
+      ],
+      "acceptance": [
+        {
+          "id": "ac_unique",
+          "text": "相同订单号和金额的并发请求最多产生一条扣款记录",
+          "verification": "test"
+        }
+      ]
+    },
+    {
+      "id": "req_money",
+      "text": "金额使用整数最小货币单位。",
+      "source": "requirements.md:3",
+      "evidence_refs": [
+        "ev_money_req"
+      ],
+      "acceptance": [
+        {
+          "id": "ac_money",
+          "text": "订单金额用整数最小货币单位表示",
+          "verification": "static"
+        }
+      ]
+    },
+    {
+      "id": "req_status",
+      "text": "查询可返回已受理、扣款成功或扣款拒绝的订单状态。",
+      "source": "requirements.md:4",
+      "evidence_refs": [
+        "ev_status_req"
+      ],
+      "acceptance": [
+        {
+          "id": "ac_status",
+          "text": "可按订单号查询状态，区分已受理、成功与拒绝",
+          "verification": "test"
+        }
+      ]
+    },
+    {
+      "id": "req_conflict",
+      "text": "同一订单号携带不同金额时拒绝请求，保留原有结果。",
+      "source": "requirements.md:5",
+      "evidence_refs": [
+        "ev_conflict_req"
+      ],
+      "acceptance": [
+        {
+          "id": "ac_conflict",
+          "text": "同一订单号携带不同金额时拒绝且保留原结果",
+          "verification": "test"
+        }
+      ]
+    }
+  ],
+  "decisions": [],
+  "assumptions": [],
+  "home": "overview",
+  "views": {
+    "overview": {
+      "id": "overview",
+      "kind": "context",
+      "mode": "as-is",
+      "scope": "orders",
+      "source": "sources/as-is/overview/content.puml",
+      "layout_source": "sources/as-is/overview/layout.yaml",
+      "description_name": "系统边界",
+      "description": "订单调用方与本地订单系统。",
+      "theme": "editorial-light",
+      "entity_refs": [
+        "caller",
+        "system"
+      ],
+      "relation_refs": [
+        "use_system"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_order"
+      ],
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "alias_map": {
+        "caller": "caller",
+        "system": "system"
+      },
+      "local_aliases": [],
+      "notation": "C4 Context",
+      "constructs": [],
+      "visual_strategy": "presentation",
+      "elements": [],
+      "title": "系统上下文图 · 系统边界"
+    },
+    "containers": {
+      "id": "containers",
+      "kind": "container",
+      "mode": "as-is",
+      "scope": "orders",
+      "source": "sources/as-is/containers/content.puml",
+      "layout_source": "sources/as-is/containers/layout.yaml",
+      "description": "Python 命令行应用与 SQLite 持久化边界。",
+      "theme": "editorial-light",
+      "entity_refs": [
+        "caller",
+        "orders",
+        "order_db",
+        "system"
+      ],
+      "relation_refs": [
+        "submit",
+        "order_persistence"
+      ],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_ddl",
+        "ev_init"
+      ],
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "alias_map": {
+        "caller": "caller",
+        "orders": "orders",
+        "order_db": "order_db",
+        "system": "system"
+      },
+      "local_aliases": [],
+      "notation": "C4 Container",
+      "constructs": [],
+      "visual_strategy": "presentation",
+      "elements": [],
+      "parent_view": "overview",
+      "parent_entity": "system",
+      "focus_entity": "system",
+      "description_name": "订单系统",
+      "title": "容器图 · 订单系统"
+    },
+    "components": {
+      "id": "components",
+      "kind": "component",
+      "mode": "as-is",
+      "scope": "orders",
+      "source": "sources/as-is/components/content.puml",
+      "layout_source": "sources/as-is/components/layout.yaml",
+      "description": "提交编排、重复请求保护与扣款职责。",
+      "theme": "editorial-light",
+      "entity_refs": [
+        "orders",
+        "submission",
+        "payment"
+      ],
+      "relation_refs": [],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup"
+      ],
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "alias_map": {
+        "orders": "orders",
+        "submission": "submission",
+        "payment": "payment"
+      },
+      "local_aliases": [],
+      "notation": "C4 Component",
+      "constructs": [],
+      "visual_strategy": "presentation",
+      "elements": [],
+      "parent_view": "containers",
+      "focus_entity": "orders",
+      "parent_entity": "orders",
+      "description_name": "订单应用",
+      "title": "组件图 · 订单应用"
+    },
+    "checkout": {
+      "id": "checkout",
+      "kind": "sequence",
+      "mode": "as-is",
+      "scope": "orders",
+      "source": "sources/as-is/checkout/content.puml",
+      "layout_source": "sources/as-is/checkout/layout.yaml",
+      "description_name": "提交与扣款",
+      "description": "提交、金额冲突、重复请求与扣款状态回写。",
+      "theme": "editorial-light",
+      "entity_refs": [
+        "caller",
+        "orders",
+        "order_db",
+        "payment"
+      ],
+      "relation_refs": [],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_lookup",
+        "ev_ddl",
+        "ev_init"
+      ],
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money",
+        "req_status",
+        "req_conflict"
+      ],
+      "alias_map": {
+        "caller": "caller",
+        "orders": "orders",
+        "order_db": "order_db",
+        "payment": "payment"
+      },
+      "local_aliases": [],
+      "notation": "UML",
+      "constructs": [],
+      "visual_strategy": "strict-semantic",
+      "elements": [
+        {
+          "id": "failure",
+          "kind": "branch",
+          "label": "同一订单号已有记录",
+          "evidence_refs": [
+            "ev_submit",
+            "ev_lookup"
+          ],
+          "requirement_refs": [
+            "req_unique",
+            "req_conflict"
+          ]
+        },
+        {
+          "id": "lookup",
+          "kind": "message",
+          "label": "查询订单号与金额",
+          "evidence_refs": [
+            "ev_submit",
+            "ev_lookup"
+          ],
+          "requirement_refs": [
+            "req_unique",
+            "req_status",
+            "req_conflict"
+          ]
+        },
+        {
+          "id": "conflict",
+          "kind": "branch",
+          "label": "金额与已有订单不同",
+          "evidence_refs": [
+            "ev_submit",
+            "ev_lookup"
+          ],
+          "requirement_refs": [
+            "req_conflict"
+          ]
+        },
+        {
+          "id": "replay",
+          "kind": "message",
+          "label": "返回已保存的状态",
+          "evidence_refs": [
+            "ev_submit",
+            "ev_lookup"
+          ],
+          "requirement_refs": [
+            "req_unique",
+            "req_status"
+          ]
+        },
+        {
+          "id": "persist",
+          "kind": "message",
+          "label": "保存待扣款订单",
+          "evidence_refs": [
+            "ev_ddl",
+            "ev_init",
+            "ev_submit"
+          ],
+          "requirement_refs": [
+            "req_async",
+            "req_status"
+          ]
+        },
+        {
+          "id": "send",
+          "kind": "message",
+          "label": "同步调用 charge(order)",
+          "evidence_refs": [
+            "ev_submit"
+          ],
+          "requirement_refs": [
+            "req_async"
+          ]
+        },
+        {
+          "id": "complete",
+          "kind": "message",
+          "label": "保存扣款结果与状态",
+          "evidence_refs": [
+            "ev_ddl",
+            "ev_init",
+            "ev_submit"
+          ],
+          "requirement_refs": [
+            "req_status",
+            "req_unique"
+          ]
+        },
+        {
+          "id": "begin_tx",
+          "kind": "message",
+          "label": "开始 SQLite 写事务",
+          "evidence_refs": [
+            "ev_submit"
+          ],
+          "requirement_refs": [
+            "req_unique",
+            "req_conflict"
+          ]
+        }
+      ],
+      "parent_view": "containers",
+      "title": "时序图 · 提交与扣款"
+    },
+    "order_model": {
+      "id": "order_model",
+      "kind": "class",
+      "mode": "as-is",
+      "scope": "orders",
+      "source": "sources/as-is/order_model/content.puml",
+      "layout_source": "sources/as-is/order_model/layout.yaml",
+      "description": "打开派生自 AST 的函数签名，跳转到对应源码。",
+      "theme": "editorial-light",
+      "entity_refs": [
+        "order",
+        "submission"
+      ],
+      "relation_refs": [
+        "submission_order_model"
+      ],
+      "evidence_refs": [
+        "ev_fact_0c18c6debaafbde6eca3b7df",
+        "ev_fact_1cdf565d6e3f654c88de2f96",
+        "ev_fact_21b6922afa60cbc51da6b429",
+        "ev_fact_e51e0986f12e0a14a742b399",
+        "ev_order",
+        "ev_submit",
+        "ev_fact_eb69f61ffe0f08cf48750258"
+      ],
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "alias_map": {
+        "order": "order",
+        "submission": "submission"
+      },
+      "local_aliases": [],
+      "notation": "UML",
+      "constructs": [],
+      "visual_strategy": "strict-semantic",
+      "elements": [
+        {
+          "id": "total",
+          "kind": "field",
+          "label": "total : int",
+          "requirement_refs": [
+            "req_money"
+          ],
+          "evidence_refs": [
+            "ev_fact_e51e0986f12e0a14a742b399"
+          ]
+        },
+        {
+          "id": "order_id",
+          "kind": "field",
+          "label": "Order.id",
+          "evidence_refs": [
+            "ev_fact_21b6922afa60cbc51da6b429"
+          ]
+        },
+        {
+          "id": "submit_function",
+          "kind": "field",
+          "label": "submit",
+          "evidence_refs": [
+            "ev_fact_0c18c6debaafbde6eca3b7df"
+          ]
+        },
+        {
+          "id": "charge_function",
+          "kind": "field",
+          "label": "charge",
+          "evidence_refs": [
+            "ev_fact_1cdf565d6e3f654c88de2f96"
+          ]
+        },
+        {
+          "id": "lookup_function",
+          "kind": "field",
+          "label": "lookup",
+          "evidence_refs": [
+            "ev_fact_eb69f61ffe0f08cf48750258"
+          ],
+          "requirement_refs": [
+            "req_status"
+          ]
+        }
+      ],
+      "parent_view": "components",
+      "focus_entity": "submission",
+      "code_members": {
+        "order": [
+          "fact_21b6922afa60cbc51da6b429",
+          "fact_e51e0986f12e0a14a742b399"
+        ],
+        "submission": [
+          "fact_0c18c6debaafbde6eca3b7df",
+          "fact_1cdf565d6e3f654c88de2f96",
+          "fact_eb69f61ffe0f08cf48750258"
+        ]
+      },
+      "code_elements": {
+        "total": "fact_e51e0986f12e0a14a742b399",
+        "order_id": "fact_21b6922afa60cbc51da6b429",
+        "submit_function": "fact_0c18c6debaafbde6eca3b7df",
+        "charge_function": "fact_1cdf565d6e3f654c88de2f96",
+        "lookup_function": "fact_eb69f61ffe0f08cf48750258"
+      },
+      "parent_entity": "submission",
+      "description_name": "orders.py",
+      "title": "类图 · orders.py"
+    },
+    "order_data": {
+      "id": "order_data",
+      "kind": "er",
+      "mode": "as-is",
+      "scope": "orders",
+      "description_name": "订单与扣款记录",
+      "description": "点击订单表、扣款表或外键查看字段与约束。",
+      "source": "sources/as-is/order_data/content.puml",
+      "layout_source": "sources/as-is/order_data/layout.yaml",
+      "theme": "editorial-light",
+      "entity_refs": [
+        "order_rows",
+        "payment_rows"
+      ],
+      "alias_map": {
+        "order_rows": "order_rows",
+        "payment_rows": "payment_rows"
+      },
+      "relation_refs": [
+        "payment_order"
+      ],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_unique",
+        "req_money",
+        "req_status",
+        "req_conflict"
+      ],
+      "local_aliases": [],
+      "notation": "IE / Crow's Foot",
+      "constructs": [
+        "table",
+        "foreign-key",
+        "cardinality"
+      ],
+      "visual_strategy": "strict-semantic",
+      "parent_view": "containers",
+      "elements": [],
+      "parent_entity": "order_db",
+      "title": "数据模型图 · 订单与扣款记录"
+    },
+    "order_lifecycle": {
+      "id": "order_lifecycle",
+      "kind": "state",
+      "mode": "as-is",
+      "scope": "orders",
+      "description_name": "订单状态流转",
+      "description": "从已受理到扣款成功或拒绝的合法状态。",
+      "source": "sources/as-is/order_lifecycle/content.puml",
+      "layout_source": "sources/as-is/order_lifecycle/layout.yaml",
+      "theme": "editorial-light",
+      "entity_refs": [
+        "order_rows"
+      ],
+      "alias_map": {
+        "order_rows": "order_rows"
+      },
+      "relation_refs": [],
+      "evidence_refs": [
+        "ev_ddl",
+        "ev_init",
+        "ev_submit"
+      ],
+      "requirement_refs": [
+        "req_status"
+      ],
+      "local_aliases": [
+        "pending",
+        "paid",
+        "declined"
+      ],
+      "notation": "UML State",
+      "constructs": [
+        "initial",
+        "failure",
+        "state",
+        "transition"
+      ],
+      "visual_strategy": "strict-semantic",
+      "parent_view": "containers",
+      "elements": [
+        {
+          "id": "pending",
+          "kind": "state",
+          "label": "待扣款",
+          "evidence_refs": [
+            "ev_ddl",
+            "ev_init",
+            "ev_submit"
+          ],
+          "requirement_refs": [
+            "req_status"
+          ]
+        },
+        {
+          "id": "paid",
+          "kind": "state",
+          "label": "扣款成功",
+          "evidence_refs": [
+            "ev_ddl",
+            "ev_init",
+            "ev_submit"
+          ],
+          "requirement_refs": [
+            "req_status"
+          ]
+        },
+        {
+          "id": "declined",
+          "kind": "state",
+          "label": "扣款拒绝",
+          "evidence_refs": [
+            "ev_ddl",
+            "ev_init",
+            "ev_submit"
+          ],
+          "requirement_refs": [
+            "req_status"
+          ]
+        },
+        {
+          "id": "accept",
+          "kind": "transition",
+          "label": "事务内插入订单",
+          "evidence_refs": [
+            "ev_ddl",
+            "ev_init",
+            "ev_submit"
+          ],
+          "requirement_refs": [
+            "req_status"
+          ]
+        },
+        {
+          "id": "charged",
+          "kind": "transition",
+          "label": "同步扣款返回金额",
+          "evidence_refs": [
+            "ev_submit",
+            "ev_lookup"
+          ],
+          "requirement_refs": [
+            "req_status"
+          ]
+        },
+        {
+          "id": "rejected",
+          "kind": "transition",
+          "label": "同步扣款返回零",
+          "evidence_refs": [
+            "ev_submit",
+            "ev_lookup"
+          ],
+          "requirement_refs": [
+            "req_status"
+          ]
+        }
+      ],
+      "title": "状态机图 · 订单状态流转"
+    },
+    "payment_model": {
+      "id": "payment_model",
+      "kind": "class",
+      "mode": "as-is",
+      "scope": "orders",
+      "source": "sources/as-is/payment_model/content.puml",
+      "layout_source": "sources/as-is/payment_model/layout.yaml",
+      "description": "扣款函数的签名与源码依据。",
+      "theme": "editorial-light",
+      "entity_refs": [
+        "payment",
+        "charge_impl"
+      ],
+      "relation_refs": [],
+      "evidence_refs": [
+        "ev_submit",
+        "ev_fact_1cdf565d6e3f654c88de2f96",
+        "ev_charge"
+      ],
+      "requirement_refs": [
+        "req_async",
+        "req_unique",
+        "req_money"
+      ],
+      "alias_map": {
+        "payment": "payment",
+        "charge_impl": "charge_impl"
+      },
+      "local_aliases": [],
+      "notation": "UML",
+      "constructs": [],
+      "visual_strategy": "strict-semantic",
+      "elements": [],
+      "parent_view": "components",
+      "focus_entity": "payment",
+      "parent_entity": "payment",
+      "description_name": "扣款处理",
+      "title": "类图 · 扣款处理"
+    }
+  },
+  "langgraphs": {
+    "graphs": [],
+    "diagnostics": []
+  },
+  "snapshot_hash": "6a6a626bad93ae33c72fb1e9ff958b908a85646e5f5ad9e96eff0a8ec28ab8d5",
+  "metadata_hash": "b474c4e195fdd6f19fa6cdd9b7b57ce17209e97e0cd553b7157fca66404166a0"
+}

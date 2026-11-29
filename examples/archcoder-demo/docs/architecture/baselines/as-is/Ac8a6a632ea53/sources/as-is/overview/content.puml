@@ -1,5 +1,0 @@
-@startuml
-Person_Ext(caller, $N_caller, "提交订单")
-System(orders, $N_orders, "订单处理")
-R_submit()
-@enduml

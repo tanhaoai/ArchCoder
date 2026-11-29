@@ -33,6 +33,19 @@ const versions={value:wf.default_opposite||wf.opposite_versions[0]?.revision||''
 compareToggle.disabled=!versions.value;
 if(compareToggle.disabled)compareLabel.title='生成另一模式后即可对比';
 const readVersion=el('span','当前代码 / 当前需求',toolbar,'ac-version-note');
+const sourceInfo=el('details',undefined,toolbar,'ac-options');el('summary','源码版本',sourceInfo);
+const sourceInfoBody=el('div',undefined,sourceInfo,'ac-options-body');
+el('p','分析时记录的信息；页面不会自动读取后续提交。',sourceInfoBody,'muted');
+const sourceRows=Object.entries(base.source_inventory?.sources||{});
+if(!sourceRows.length)el('p','历史源码版本未记录',sourceInfoBody);
+for(const [source,row] of sourceRows){
+ const git=row.git;el('strong',source,sourceInfoBody);
+ if(git?.state==='available'){
+  el('p',(git.branch||'分离 HEAD')+' · '+git.head,sourceInfoBody);
+  el('p',git.dirty?'分析范围包含未提交改动（以文件指纹为准）':'分析范围无未提交改动',sourceInfoBody);
+ }else el('p',git?.state==='unborn'?'Git 尚无提交，使用文件指纹':git?.state==='not-repository'?'非 Git 源码，使用文件指纹':git?.state==='unavailable'?'Git 不可用，使用文件指纹':'历史 Git 信息未记录',sourceInfoBody);
+}
+if(base.update?.strategy)el('p','本次分析：'+(base.update.strategy==='full'?'完整分析':'增量检查'),sourceInfoBody);
 const warning=el('p','',null,'ac-warning');warning.id='ac-warning';settings.after(warning);
 const pairWorkspace=el('section',undefined,null,'ac-pair-workspace');pairWorkspace.id='ac-pair-workspace';warning.after(pairWorkspace);pairWorkspace.hidden=true;
 const pairGrid=el('div',undefined,pairWorkspace,'ac-pair-grid'),panes={};
@@ -58,7 +71,7 @@ decisionFile.onchange=async()=>{try{const packet=JSON.parse(await decisionFile.f
 const handled=el('details',undefined,pairWorkspace,'ac-handled');handled.id='ac-handled';handled.hidden=true;
 const comparisonAnalysis=el('section',undefined,pairWorkspace,'ac-comparison-analysis');comparisonAnalysis.id='ac-comparison-analysis';
 
-const summary=el('section',undefined,document.querySelector('aside'),'ac-comparison-panel');summary.id='ac-summary';summary.hidden=true;
+const summary=el('section',undefined,null,'ac-comparison-panel');pairGrid.after(summary);summary.id='ac-summary';summary.hidden=true;
 el('h2','实现对照',summary);const summaryCount=el('p','',summary,'muted');
 const graphTools=el('div',undefined,pairWorkspace,'ac-graph-tools');pairGrid.before(graphTools);
 const filters=el('div',undefined,graphTools,'ac-filters');filters.setAttribute('aria-label','图上标记筛选');
@@ -192,7 +205,9 @@ function mark(){
  const marked=new WeakMap();
  canvas.querySelectorAll('[data-ref-key]').forEach(n=>{
   const rec=base.records[n.dataset.refKey];if(!rec)return;
-  n.setAttribute('tabindex','0');n.setAttribute('role','button');n.setAttribute('aria-label',rec.label);
+  // A leaf entity cannot drill down, but its fields and methods still expose evidence.
+  // Override inherited aria-disabled on those independently actionable references.
+  if(!n.matches('[aria-disabled=true]')){n.setAttribute('aria-disabled','false');n.setAttribute('tabindex','0');n.setAttribute('role','button');n.setAttribute('aria-label',rec.label);}
   n.classList.toggle('ac-selected',pairedFrame?frameKeys.includes(rec.key):selected===rec.key&&(!occurrence||n.dataset.occurrenceId===occurrence));
   const ds=pairedFrame?frameMarkers.filter(d=>d.keys.includes(rec.key)):compareToggle.checked?differences(rec.key).filter(d=>matchesFilter(d)&&markerMode(d)===base.mode).map(d=>({status:displayStatus(d),context:relatedFindings(d).length>0})):[];n.classList.toggle('ac-diff-outline',ds.length>0);
   if(!n.ownerSVGElement||!ds.length)return;
@@ -426,11 +441,12 @@ canvas.addEventListener('click',event=>{
  if(event.target.closest('.ac-legend')||(!pairedFrame&&event.target.closest('.drill-badge')))return;
  const n=event.target.closest('[data-ref-key]');if(!n)return;
  event.preventDefault();event.stopImmediatePropagation();
+ if(n.matches('[aria-disabled=true]'))return;
  const select=()=>showRef(n.dataset.refKey,n.dataset.occurrenceId||null);
  if(!pairedFrame&&n.closest('.drillable-entity')){if(event.detail<2)pendingSelection=setTimeout(select,350);}else select();
 },true);
 canvas.addEventListener('dblclick',event=>{clearTimeout(pendingSelection);if(pairedFrame){event.preventDefault();event.stopImmediatePropagation();}},true);
-canvas.addEventListener('keydown',event=>{if(event.target.closest('.ac-legend')||(!pairedFrame&&event.target.closest('.drill-badge')))return;if(!['Enter',' '].includes(event.key))return;const n=event.target.closest('[data-ref-key]');if(n){event.preventDefault();event.stopImmediatePropagation();showRef(n.dataset.refKey,n.dataset.occurrenceId||null);}},true);
+canvas.addEventListener('keydown',event=>{if(event.target.closest('.ac-legend')||(!pairedFrame&&event.target.closest('.drill-badge')))return;if(!['Enter',' '].includes(event.key))return;const n=event.target.closest('[data-ref-key]');if(n){event.preventDefault();event.stopImmediatePropagation();if(!n.matches('[aria-disabled=true]'))showRef(n.dataset.refKey,n.dataset.occurrenceId||null);}},true);
 // Let the existing viewport suppress selection after dragging before our capture handler.
 const search=$('search');search.placeholder='名称或稳定标识';search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();const p=$('results');p.replaceChildren();if(!q){closePanel();return;}selected=null;activeDifference=null;$('detail').replaceChildren();document.body.classList.add('detail-open');for(const rec of Object.values(base.records).filter(r=>(r.label+' '+r.key).toLowerCase().includes(q)))button(rec.label,p,()=>{if(rec.views.includes(current))showRef(rec.key);else location.href=pageURL(base,rec.views[0],rec.key);});});
 function changeComparison(){selected=null;occurrence=null;activeDifference=null;const h=new URLSearchParams(location.hash.slice(1));for(const key of ['difference','ref','entity','occurrence'])h.delete(key);h.set('compare',compareToggle.checked?'1':'0');if(versions.value)h.set('opposite',versions.value);history.replaceState({},'',location.pathname+location.search+'#'+h);paintSummary();if(selected)showRef(selected,occurrence,false);else{document.body.classList.remove('detail-open');$('detail').replaceChildren();$('results').replaceChildren();}}

@@ -1,0 +1,17 @@
+{% set dependency = payload.entities[view.parent_entity] %}
+<section class="dependency-interfaces" aria-label="{{ dependency.name }}使用的接口">
+<h2>项目使用的接口</h2>
+<p><strong>{{ dependency.name }}</strong>{% if dependency.technology %} · {{ dependency.technology }}{% endif %}<br>{{ dependency.responsibility }}</p>
+<div class="interface-operations"><table>
+<thead><tr><th scope="col">调用组件</th><th scope="col">接口及用途</th><th scope="col">代码级</th><th scope="col">源码依据</th></tr></thead>
+<tbody>
+{% for item in view.dependency_interfaces %}
+<tr><th scope="row">{{ payload.entities[item.consumer].name }}</th><td>{{ item.operation }}</td>
+<td><a class="interface-code-link" href="{{ prefix }}views/{{ item.code_view }}.html#ref=entity:{{ item.code_entity }}&amp;entity={{ item.code_entity }}&amp;from_view={{ view.id }}&amp;from_entity={{ item.consumer }}">{{ payload.entities[item.code_entity].name }}</a></td>
+<td>{% for ev in payload.evidence if ev.id in item.evidence_refs %}
+{% set file = payload.workflow.current.get('code_files', {}).get(ev.source ~ ':' ~ ev.path) if payload.workflow else none %}
+<a href="{% if file %}{{ prefix }}{{ file.page }}#L{{ ev.line|default(1, true) }}{% else %}{{ prefix }}evidence.md#{{ ev.id }}{% endif %}" title="{{ ev.path }}{% if ev.line %}:{{ ev.line }}{% endif %}" target="_blank" rel="noopener">{{ ev.path.split('/')|last }}{% if ev.line %}:{{ ev.line }}{% endif %}</a>
+{% endfor %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</section>

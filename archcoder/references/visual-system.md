@@ -20,8 +20,8 @@ missing labels, wrong arrow directions and intact start/end/fork/join symbols.
 For non-C4 presentation views, use a subtle dot grid, cyan system boundaries, emerald
 application/component surfaces, violet storage and slate external systems. Preserve
 native UML shapes and all edge geometry; a card stripe is decorative, not a new
-semantic mark. Avoid glow, pulsing or tiny labels. The page uses a dedicated right detail column; selection never overlays or shifts
-the diagram. On narrow screens details flow below the main canvas. Strict views use the same typography and spacing with
+semantic mark. Avoid glow, pulsing or tiny labels. Details slide in from the right over the canvas on desktop and mobile. Keep the canvas
+width and current viewport stable when opening and closing details. Strict views use the same typography and spacing with
 restrained surfaces and crisp, higher-contrast lines; they receive no card decoration.
 
 Choose orientation by readability and cross-view continuity. Store direction/separation in layout.yaml;

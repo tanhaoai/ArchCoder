@@ -17,6 +17,18 @@ entities:
   - ev_requirements
   requirement_refs:
   - req_async
+- id: system
+  name: 订单系统
+  kind: system
+  responsibility: 接收订单、处理扣款并保存可查询的订单结果
+  evidence_status: proposed
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+  - req_unique
+  - req_status
+  - req_conflict
 - id: orders
   name: 订单应用
   kind: container
@@ -29,6 +41,7 @@ entities:
   - req_unique
   - req_status
   - req_conflict
+  parent: system
 - id: payment
   name: 扣款处理
   kind: component
@@ -61,6 +74,7 @@ entities:
   - ev_money_req
   requirement_refs:
   - req_money
+  parent: submission
 - id: order_db
   name: 订单数据库
   kind: store
@@ -75,6 +89,7 @@ entities:
   - req_money
   - req_status
   - req_conflict
+  parent: system
 - id: order_rows
   name: orders
   kind: record
@@ -124,6 +139,7 @@ entities:
       definition: NOT NULL
     completeness: complete
     gaps: []
+  parent: order_db
 - id: payment_rows
   name: payments
   kind: record
@@ -165,7 +181,27 @@ entities:
       definition: NOT NULL
     completeness: complete
     gaps: []
+  parent: order_db
+- id: charge_impl
+  name: consume_charge
+  kind: function
+  responsibility: 消费持久化待扣款事件并写回状态
+  evidence_status: proposed
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
+  parent: payment
 relations:
+- id: use_system
+  from: caller
+  to: system
+  kind: uses
+  label: 提交订单
+  evidence_refs:
+  - ev_requirements
+  requirement_refs:
+  - req_async
 - id: submit
   from: caller
   to: orders

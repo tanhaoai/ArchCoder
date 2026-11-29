@@ -3,7 +3,7 @@ from pathlib import Path
 SKILL=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(SKILL/'scripts'));sys.path.insert(0,str(SKILL/'tests'))
 from make_fixtures import make
-from lib.authoring import migrate,load_manifest,load_layout,hashes,LAYOUT_LINE
+from lib.authoring import title,migrate,load_manifest,load_layout,hashes,LAYOUT_LINE
 from lib.common import read_yaml,write_yaml
 from lib.validation import validate_bundle
 from lib.styles import load_tokens
@@ -12,6 +12,15 @@ class AuthoringTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
   self.root=make(Path(self.tmp.name)/'bundle')
+ def test_display_title_uses_topic_and_preserves_authored_punctuation(self):
+  model={'project':'KnowRelay','short_name':'KR'}
+  topic='FastAPI · 路由与后台循环'
+  view={'kind':'component','title':'KR · 组件图 · '+topic}
+  self.assertEqual(title(model,view),'组件图 · '+topic)
+  self.assertEqual(title(model,dict(view,title='KnowRelay · 组件图 · '+topic)),'组件图 · '+topic)
+  self.assertEqual(title(model,dict(view,title='FastAPI · 生命周期')),'组件图 · FastAPI · 生命周期')
+  self.assertEqual(title(model,dict(view,description_name='后台循环')),'组件图 · 后台循环')
+  self.assertEqual(title(model,dict(view,title='组件图 · '+topic)),'组件图 · '+topic)
  def test_migration_keeps_semantics_and_ids(self):
   model,old,errors=validate_bundle(self.root);self.assertFalse(errors)
   originals={v['id']:(read_yaml(self.root/v['source']) if v['kind']=='data-flow' else (self.root/v['source']).read_text()) for v in old['views']}
@@ -37,10 +46,11 @@ class AuthoringTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'Unsupported'):load_layout(self.root,v)
  def test_rename_preserves_navigation_identity(self):
   migrate(self.root);model,mf,errors=validate_bundle(self.root);self.assertFalse(errors)
-  v=mf['views'][0];path=self.root/Path(v['source']).parent/'view.yaml'
+  v=next(view for view in mf['views'] if view['kind']=='deployment');path=self.root/Path(v['source']).parent/'view.yaml'
   d=read_yaml(path);d['description_name']='改名后的视图';write_yaml(path,d)
   _,new,errors=validate_bundle(self.root);self.assertFalse(errors)
-  self.assertEqual(new['views'][0]['id'],v['id']);self.assertTrue(new['views'][0]['title'].endswith('改名后的视图'))
+  updated=next(view for view in new['views'] if view['id']==v['id'])
+  self.assertTrue(updated['title'].endswith('改名后的视图'))
 
  def test_page_pairing_field_is_rejected(self):
   migrate(self.root);mf=load_manifest(self.root)

@@ -4,7 +4,6 @@ mode: to-be
 scope: orders
 source: sources/to-be/order_model/content.puml
 layout_source: sources/to-be/order_model/layout.yaml
-description_name: 订单数据与核心逻辑
 description: 订单金额与提交及消费端的代码契约。
 theme: editorial-light
 entity_refs:
@@ -35,3 +34,4 @@ elements:
   - ev_money_req
 parent_view: components
 focus_entity: submission
+parent_entity: submission

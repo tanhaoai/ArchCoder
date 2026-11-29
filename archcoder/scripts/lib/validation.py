@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator
 from .common import KINDS, SKILL, TYPED, STRATEGY_BY_KIND, digest, inside, read_yaml
 from .registry import check_source_mapping
 from .evidence import locate
-from .authoring import load_manifest, load_layout, title, LAYOUT_LINE
+from .authoring import load_manifest, load_layout, title, topic, TYPE_NAMES, LAYOUT_LINE
 
 
 def schema_errors(value, name):
@@ -36,8 +36,13 @@ def validate_bundle(root, *, verify_evidence=True):
     root = Path(root).resolve()
     model = read_yaml(inside(root, "model/architecture.yaml"))
     manifest = load_manifest(root)
+    from .view_scope import bind_nested_name, scope_errors, STRUCTURAL_OWNERS
+    names = {e["id"]: e for e in model["entities"] if "id" in e and "name" in e}
     for v in manifest["views"]:
-        if v.get("description_name"):
+        if v.get("kind") in STRUCTURAL_OWNERS:
+            bind_nested_name(v,names)
+        if v.get("kind") in TYPE_NAMES and (v.get("description_name") or isinstance(v.get("title"), str)):
+            v["description_name"] = topic(model,v)
             v["title"] = title(model,v)
     errors = schema_errors(model, "architecture") + schema_errors(manifest, "manifest")
     if errors:
@@ -107,6 +112,7 @@ def validate_bundle(root, *, verify_evidence=True):
     elif home and manifest['entry_entity'] not in home['entity_refs']:
         errors.append('Homepage must contain entry entity')
     for v in manifest['views']:
+        errors.extend(scope_errors(v,entities,vt))
         seen={v['id']}; parent=v.get('parent_view')
         while parent:
             if parent not in vt or parent in seen:
@@ -125,13 +131,19 @@ def validate_bundle(root, *, verify_evidence=True):
     for view in manifest["views"]:
         focus = view.get('focus_entity')
         if focus:
-            expected = 'container' if view['kind'] == 'component' else 'component' if view['kind'] == 'class' else None
-            if focus not in entities or focus not in view['entity_refs'] or entities[focus]['kind'] != expected:
-                errors.append(f"{view['id']}: focus_entity must identify the container/component expanded by this view")
+            expected = STRUCTURAL_OWNERS.get(view['kind'], set())
+            if focus not in entities or focus not in view['entity_refs'] or entities[focus]['kind'] not in expected:
+                errors.append(f"{view['id']}: focus_entity must identify the entity expanded by this view")
         for field in ('view_plan','coverage'):
             if view['kind'] not in manifest[field]:
                 errors.append(f"{view['id']}: selected kind needs {field}")
         check_refs(view, references, errors, view["id"])
+        for operation in view.get('dependency_interfaces', []):
+            context = f"{view['id']}/{operation['consumer']}"
+            check_refs(operation, references, errors, context)
+            sources = (tables['evidence'].get(ref, {}).get('source') for ref in operation['evidence_refs'])
+            if not any(tables['sources'].get(src, {}).get('kind') in {'files', 'repository'} for src in sources):
+                errors.append(context + ': dependency operation needs inspected implementation source evidence')
         if view.get("notation", "").startswith("C4") and view["kind"] not in {"context", "landscape", "container", "component", "deployment"}:
             errors.append(f"{view['id']}: C4 notation is only supported for context/landscape/container/component/deployment")
         if view["mode"] != model["mode"]:
@@ -161,7 +173,7 @@ def validate_bundle(root, *, verify_evidence=True):
             else:
                 if view.get("layout_source") and (LAYOUT_LINE.search(source) or re.search(r"^\s*(?:skinparam|title|!theme|LAYOUT_|.*\[hidden\])",source,re.M)):
                     errors.append(view["id"]+": presentation/layout directives belong in sidecar or templates")
-                errors.extend(f"{view['id']}: {e}" for e in check_source_mapping(source, view))
+                errors.extend(f"{view['id']}: {e}" for e in check_source_mapping(source, view, entities, tables['relations']))
                 errors.extend(f"{view['id']}: {e}" for e in check_projection_source(source, view, model))
                 errors.extend(f"{view['id']}: {e}" for e in safe_puml(source))
         except (OSError, ValueError) as exc:
@@ -191,6 +203,24 @@ def validate_bundle(root, *, verify_evidence=True):
             errors.append(f"{kind}: claimed generated without a view")
     from .references import validate_elements
     errors.extend(validate_elements(root, model, manifest))
+    if not errors:
+        from .view_directory import DecompositionError, manifest_directory
+        try:
+            try:
+                manifest_directory(model, manifest)
+            except DecompositionError as exc:
+                if not exc.missing_implementations or model['mode'] != 'as-is':
+                    raise
+                # A graph built from the source inventory can be the implementation
+                # of a component with no separately authored class diagram.
+                from . import langgraph_view
+                if (root / 'archcoder-context.json').is_file():
+                    enriched = langgraph_view.resolved(root, model, manifest)
+                else:
+                    enriched, _ = langgraph_view.source_manifest(root, model, manifest)
+                manifest_directory(model, enriched)
+        except ValueError as exc:
+            errors.append(str(exc))
     return model, manifest, errors
 
 

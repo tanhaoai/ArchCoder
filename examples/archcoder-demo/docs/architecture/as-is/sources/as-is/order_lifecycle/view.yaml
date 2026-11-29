@@ -30,7 +30,6 @@ constructs:
 - transition
 visual_strategy: strict-semantic
 parent_view: containers
-navigation_level: container
 elements:
 - id: pending
   kind: state

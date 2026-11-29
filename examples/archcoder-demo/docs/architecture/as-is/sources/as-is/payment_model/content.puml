@@ -1,0 +1,5 @@
+@startuml
+package "$N_payment" as payment {
+C_charge_impl()
+}
+@enduml

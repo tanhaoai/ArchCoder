@@ -1,6 +1,6 @@
 # Existing repository → current architecture
 
-Use Git for scope and baseline, semantic tools for symbol resolution, configuration
+Use Git when available for scope and baseline, semantic tools for symbol resolution, configuration
 for runtime wiring, and the agent for architectural abstraction. The renderer
 consumes authored facts; it does not discover architecture.
 
@@ -75,7 +75,7 @@ evidence and verify fragment targets as well as file existence.
 
 Apply the [core coverage gate](../analysis/core-coverage.md): build coverage.md from
 capabilities and runtime boundaries before selecting view counts. Assess every
-application container and each core component, including reasons not to draw details.
+application container and every component owned by the systems in scope.
 Select views by questions, using the shared and per-type drawing guidance. Before
 rendering, verify that every selected fact is traceable, every scoped capability
 is covered or explicitly omitted, and every uncertainty remains visible. Recheck
@@ -83,10 +83,40 @@ source hashes and inventory after reading; re-analyze files changed during the r
 Render and inspect through the repository workflow. Report analysis coverage and
 render/browser acceptance separately.
 
-For subsequent runs use [incremental updates](update.md); a previous diagram alone
-is insufficient evidence for a reusable analysis baseline.
+For subsequent updates use [the requested update mode](update.md): explicit regeneration
+requires full scoped inspection and forced rendering; explicit incremental updates reuse
+a valid accepted content inventory, with optional Git commit context. A previous diagram
+alone is insufficient evidence for reuse.
 
 Before selecting or reusing diagrams, execute the complete per-kind procedure in
 [view selection](../diagram-selection.md). Deliver all five mandatory kinds; record the
 remaining seven decisions, capability diagram needs and core/security code targets in
 coverage.yaml. Missing evidence remains a named gap, never an invented implementation.
+
+
+### System scope and ownership
+
+By default the As-Is compiler checks the `project.yaml` entry_entity system and its
+descendants. Set `decomposition_scope: {systems: [billing, fulfillment]}` when several
+systems are in scope. Register outside systems and people at their actual boundary.
+Attach each application, store and component to its real parent. An unknown owner
+blocks validation and identifies the entity to inspect.
+
+The compiler compares all registered structural entities in scope with the actual
+depictions across sibling projections. Each application needs a component block
+diagram with its own components. Each component needs a scoped class/code diagram
+drawing an evidenced implementation it owns, or a source-derived LangGraph showing
+its registered nodes. Storage opens a data model drawing its owned tables or records,
+including file records. An ER may set `parent_view` to the container view and
+`parent_entity` to its store. Without an explicit entry the compiler derives the
+store IDs from the ownership of the depicted records. Implementation leaves end
+this check. Validation reports missing IDs before producing images.
+
+For an explicitly limited architectural slice or a historical overview, record
+`decomposition_scope: {partial: "Reason and actual scope"}`. This retains the
+ordinary drawing, evidence and per-view ownership checks. Only describe such an
+artifact as complete within its stated slice. The reader lists the reason and missing
+IDs under 范围、限制与待确认事项. Code directory entries always have real destinations.
+Only depicted containers traced through their ownership chain to an external system
+can appear as disabled component entries. When source evidence identifies actual consumer calls, register a component-level dependency interface view that links those calls to the consuming application’s code. For a system-wide request, inspect
+the gaps and model the missing internal views.

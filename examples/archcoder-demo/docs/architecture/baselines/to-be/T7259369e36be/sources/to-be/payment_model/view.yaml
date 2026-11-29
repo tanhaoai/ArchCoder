@@ -1,0 +1,29 @@
+id: payment_model
+kind: class
+mode: to-be
+scope: orders
+source: sources/to-be/payment_model/content.puml
+layout_source: sources/to-be/payment_model/layout.yaml
+description: 消费者在受理后执行扣款并保存结果。
+theme: editorial-light
+entity_refs:
+- payment
+- charge_impl
+relation_refs: []
+evidence_refs:
+- ev_requirements
+requirement_refs:
+- req_async
+- req_unique
+- req_money
+alias_map:
+  payment: payment
+  charge_impl: charge_impl
+local_aliases: []
+notation: UML
+constructs: []
+visual_strategy: strict-semantic
+elements: []
+parent_view: components
+focus_entity: payment
+parent_entity: payment

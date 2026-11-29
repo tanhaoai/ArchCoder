@@ -10,6 +10,21 @@ DEMO_BUILDS = ROOT/'examples/archcoder-demo/.cache/archcoder'
 
 @unittest.skipUnless(os.environ.get('ARCHCODER_BROWSER_TESTS') == '1', 'Requires generated examples and permitted Chromium')
 class DrillNavigation(unittest.TestCase):
+    def test_sidebar_scroll_survives_offline_navigation(self):
+        from playwright.sync_api import sync_playwright, expect
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={'width': 1440, 'height': 460})
+            page.goto((DEMO_BUILDS/'as-is'/'index.html').as_uri())
+            nav = page.locator('nav')
+            target = nav.locator('a').last
+            target.scroll_into_view_if_needed()
+            offset = nav.evaluate('(element) => element.scrollTop')
+            self.assertGreater(offset, 0)
+            target.click()
+            expect(nav).to_have_js_property('scrollTop', offset)
+            browser.close()
+
     def test_context_entry_and_corner_legend(self):
         from playwright.sync_api import sync_playwright, expect
         with sync_playwright() as p:

@@ -60,7 +60,7 @@ def compile_registry(root, model, view):
     return dest
 
 
-def check_source_mapping(source, view):
+def check_source_mapping(source, view, entities=None, relations=None):
     """Check the declared subset; do not claim to parse arbitrary UML."""
     errors = []
     if source.count("@startuml") != 1 or source.count("@enduml") != 1:
@@ -88,4 +88,124 @@ def check_source_mapping(source, view):
     for alias in re.findall(r'\b(?:(?:Container|Component|System)(?:Db|Queue)?(?:_Ext)?|Person(?:_Ext)?|(?:System|Container|Enterprise)_Boundary|Deployment_Node(?:_[LR])?)\(\s*([a-z][a-z0-9_]*)',source):
         if alias not in view.get('alias_map',{}) and alias not in view.get('local_aliases',[]):
             errors.append(f'C4 declaration {alias}: no shared or local mapping')
+    if view.get('kind') in {'landscape', 'context', 'container', 'component', 'class', 'er'}:
+        errors.extend(check_nested_source(source, view, entities or {}, relations or {}))
+    return errors
+
+
+
+def check_nested_source(source, view, entities, relations):
+    """Inspect explicit boundaries and declarations in the supported PlantUML dialect."""
+    aliases = view.get('alias_map', {})
+    owner = view.get('parent_entity')
+    errors = []
+    boundary = re.compile(r'^\s*(?:(?:System_|Container_|Enterprise_)?Boundary)\(\s*(\w+)\s*,\s*([^,)]+)')
+    package = re.compile(r'^\s*package\s+"([^"]+)"\s+as\s+(\w+)')
+    c4_node = re.compile(r'^\s*(?:Container|Component|System)(?:Db|Queue)?(?:_Ext)?\(\s*(\w+)\s*,\s*([^,)]+)')
+    found = False
+    declared_entities = set()
+    container_declarations = set()
+    component_declarations = set()
+    interface = view.get('dependency_interfaces', [])
+    edges = set()
+    depth = 0
+    scopes = []
+    native_node = re.compile(r'^\s*(?:abstract\s+class|class|component|interface|enum|entity|database|rectangle|package|node)\s+"([^"]+)"\s+as\s+(\w+)')
+    macro = 'D' if view['kind'] == 'er' else 'C'
+    generated_node = re.compile(r'^\s*' + macro + r'_(\w+)\(\)\s*$')
+    end_block = None
+    for line in re.sub(r"/'.*?'/", '', source, flags=re.S).splitlines():
+        text = line.strip()
+        if end_block:
+            if text == end_block:
+                end_block = None
+            continue
+        if re.match(r'^legend\b', text):
+            end_block = 'endlegend'
+            continue
+        if re.match(r'^note\b', text):
+            if ':' not in text and not re.match(r'^note\s+"(?:[^"\\]|\\.)*"\s+as\s+\w+$', text):
+                end_block = 'end note'
+            continue
+        if not text or text.startswith("'"):
+            continue
+        if interface:
+            registered = re.fullmatch(r'R_(\w+)\(\)', text)
+            if registered and registered[1] in view.get('relation_refs', []):
+                relation = relations.get(registered[1])
+                if relation:
+                    edges.add(frozenset((relation['from'], relation['to'])))
+            explicit = re.match(r'(?:Bi)?Rel(?:_\w+)?\(\s*(\w+)\s*,\s*(\w+)\s*,', text)
+            if not explicit:
+                explicit = re.match(r'^(\w+)\s+(?:[.-]+>|<[.-]+)\s+(\w+)\s*(?::|$)', text)
+            if explicit:
+                edges.add(frozenset((aliases.get(explicit[1]), aliases.get(explicit[2]))))
+        bound = boundary.match(line)
+        pkg = package.match(line)
+        node = c4_node.match(line)
+        if interface and not node:
+            node = re.match(r'^\s*Person(?:_Ext)?\(\s*(\w+)\s*,\s*([^,)]+)', line)
+        native = native_node.match(line)
+        generated = generated_node.match(line)
+        alias = label = None
+        if bound or node:
+            alias, label = (bound or node).groups()
+        elif native:
+            label, alias = native.groups()
+        elif generated:
+            alias = generated.group(1)
+            label = '$N_' + alias
+        if alias:
+            shared = aliases.get(alias)
+            if shared:
+                declared_entities.add(shared)
+                if (node and text.startswith('Container')) or (native and not is_c4(view)):
+                    container_declarations.add(shared)
+                if text.startswith('Component(') or (native and text.startswith('component ')):
+                    component_declarations.add(shared)
+                if (generated and view['kind'] == 'er' and entities and
+                        entities.get(shared, {}).get('data_model', {}).get('kind') != 'table'):
+                    errors.append(f'{alias}: D_{alias}() requires a registered data model')
+            if shared and label.strip() != '$N_' + alias:
+                errors.append(f'{alias}: use the registered name $N_{alias} on the declaration')
+            if (bound or pkg) and shared == owner:
+                found = True
+            if node and not shared and '_Ext(' not in text:
+                errors.append(f'{alias}: internal C4 element requires a shared entity ID')
+            if entities and (node or native or generated) and shared and scopes and scopes[-1][1] and '_Ext(' not in text:
+                enclosing = scopes[-1][1]
+                if entities.get(shared, {}).get('parent') != enclosing:
+                    errors.append(f'{alias}: model parent must match enclosing entity {enclosing}')
+            if (bound or pkg) and '{' in line:
+                scopes.append((depth, shared))
+        # Ignore braces inside quoted labels. Only grouping braces affect the scope.
+        braces = re.sub(r'"[^"]*"', '', line)
+        depth += braces.count('{') - braces.count('}')
+        while scopes and depth <= scopes[-1][0]:
+            scopes.pop()
+    if entities:
+        from .view_directory import allowed_names
+        from .view_scope import external_containers
+        try:
+            expected = set(allowed_names(view, entities))
+            if interface:
+                expected.update(view['entity_refs'])
+                consumers = {row['consumer'] for row in interface}
+                if owner not in container_declarations:
+                    errors.append(f'{owner}: draw the interface dependency as a container')
+                for consumer in sorted(consumers):
+                    if consumer not in component_declarations:
+                        errors.append(f'{consumer}: draw the consuming component')
+                    if frozenset((consumer, owner)) not in edges:
+                        errors.append(f'{consumer}: draw its interaction with dependency {owner}')
+            if view['kind'] == 'er':
+                expected.update(ref for ref in view.get('entity_refs', [])
+                                if entities.get(ref, {}).get('kind') in {'table', 'record'})
+            missing = (expected - declared_entities) | (set(external_containers(view, entities)) - container_declarations)
+            if missing:
+                errors.append(f"{view['id']}: structural entries require depicted nodes: {sorted(missing)}")
+        except ValueError as exc:
+            errors.append(str(exc))
+    if owner and not interface and is_c4(view) and view['kind'] in {'container','component'} and not found:
+        errors.append(f"{view['id']}: draw the expanded parent entity {owner} as a named boundary")
     return errors

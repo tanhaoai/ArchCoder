@@ -30,14 +30,18 @@ def catalog(root, model, manifest):
                             'views':vid, 'semantic':semantic,'evidence_status':item.get('evidence_status'),
                             **{k:item.get(k,[]) for k in ('requirement_refs','evidence_refs','decision_refs','assumption_refs')}}
     for view in views:
-        vid=view['id']; source=inside(root,view['source']).read_text()
+        vid=view['id']; source='' if view['kind']=='langgraph' else inside(root,view['source']).read_text()
         records['view:'+vid]={'key':'view:'+vid,'id':vid,'kind':'view','label':view['title'],
                              'views':[vid],'semantic':{'kind':view['kind'],'scope':view['scope']},
                              'requirement_refs':view.get('requirement_refs',[]),'evidence_refs':view.get('evidence_refs',[])}
+        if view.get('dependency_interfaces'):
+            records['view:'+vid]['semantic']['dependency_interfaces'] = view['dependency_interfaces']
         for e in view.get('elements',[]):
             key='local:'+vid+':'+e['id']
             lines=[(i+1,line.strip()) for i,line in enumerate(source.splitlines()) if re.search(r'\$L_'+re.escape(e['id'])+r'\b',line)]
-            if e['id'] in view.get('code_elements', {}):
+            if view['kind']=='langgraph':
+                semantic=e['semantic'];line=None
+            elif e['id'] in view.get('code_elements', {}):
                 from .source_facts import load
                 fact = next(f for f in load(root)['facts'] if f['id'] == view['code_elements'][e['id']])
                 semantic = {'kind': e['kind'], 'label': e['label'], 'source_fact': {

@@ -19,6 +19,31 @@ hardware internals. Keep the model connected to actual code through names, packa
 or module boundaries. Feature teams spanning services update those services' views;
 they do not create duplicate system identities for each business capability.
 
+A container diagram has one system in scope and shows its applications and logical
+data stores. A component diagram has one container in scope and shows its internal
+components. A code diagram has one component in scope and shows its implementation.
+An entity keeps its level when it appears as a collaborator in another diagram. A database
+or storage bucket owned by the system is a container; database servers/replicas are
+deployment details. A table may be a code element in a component implementation or a
+record in a separate data model. Sources: [C4 containers](https://c4model.com/abstractions/container),
+[component diagrams](https://c4model.com/diagrams/component), [code diagrams](https://c4model.com/diagrams/code).
+
+### Names across drill-downs
+
+Use the same model entity at both ends of a structural drill-down. For example, a
+container named 应用服务 is the subject of 组件图 · 应用服务. Its components can each
+be expanded in the same way. Rename the entity in the shared model once. A local
+diagram alias may differ from the model ID, but its label must use its own registry
+macro. Bind `parent_entity` by model ID. Declare the same `focus_entity` when needed.
+Inside a C4 boundary, an internal node's model parent is the enclosing entity.
+A component view expands exactly one container. Another aspect of the same container
+may use a second component view bound to that same container ID. A component opens
+a code view. Its collaborators cannot become drill-down targets by being drawn nearby.
+Choose model names for architectural roles (文件存储, 数据库, 本地推理服务). Put contents,
+technology and interactions in the fields that describe them. The pre-render name
+sets restrict each child title to its actual parent. Data and deployment subject
+titles follow their own naming rules in the interactive reader guide.
+
 ## Element content and notation
 
 Every element needs a name, explicit type and short responsibility. Containers and

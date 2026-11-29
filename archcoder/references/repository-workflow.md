@@ -41,7 +41,9 @@ See [platform setup](platforms.md) for environment selection and host checks. Th
 PYTHON "SKILL/run.py" init --mode to-be --project Example
 PYTHON "SKILL/run.py" init --mode as-is
 # Set source roots, then capture the inventory before reading.
-PYTHON "SKILL/run.py" analysis-start --mode as-is
+# A later incremental update starts with a read-only plan; Git is optional.
+PYTHON "SKILL/run.py" update-plan --mode as-is --strategy incremental
+PYTHON "SKILL/run.py" analysis-start --mode as-is --strategy auto
 # Author facts and coverage.yaml from inspected source.
 PYTHON "SKILL/run.py" analysis-accept --mode as-is --note 'Inspected scope and remaining gaps'
 # Repeat start/accept for to-be before rendering that mode.
@@ -53,6 +55,11 @@ PYTHON "SKILL/run.py" browser-check --mode to-be
 PYTHON "SKILL/run.py" check --mode to-be
 PYTHON "SKILL/run.py" status
 ```
+
+For an explicit full regeneration, use `analysis-start --mode MODE --strategy full`,
+inspect the entire scope, accept it, then `render --mode MODE --clean` without `--only`.
+For an explicit incremental request, use `--strategy incremental` for plan and start.
+Both modes retain source provenance; neither bypasses coverage or evidence acceptance.
 
 Render validates evidence before snapshotting, assigns persistent references, and saves
 one current content-addressed snapshot per mode, replacing older generated snapshots. It rebases source roots when copying inputs.
@@ -80,3 +87,5 @@ is archival, not a second editing location. Add the other mode with `init` after
 The `repository.py` command entrypoint is retired and reports the migration route.
 `blueprints.py` remains a low-level compiler for fixtures/standalone bundles. All skill links point directly to `archcoder`;
 use `archcoder.py` for new workspaces.
+
+For a clean regeneration, `render --mode MODE --clean` validates the inputs and removes the owned build for that mode before drawing. For an update, review `architecture_changes` and source `changes` in `update-plan` against the last full set of published diagrams. Commit history supplements file hashes, including uncommitted documents. Render without `--clean` or `--force` to reuse verified, matching artifacts.

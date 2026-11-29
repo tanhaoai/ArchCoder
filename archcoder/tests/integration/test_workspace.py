@@ -63,10 +63,39 @@ class WorkspaceTests(unittest.TestCase):
         self.assertTrue((build/'rendered/cached.svg').exists())
         self.assertEqual(validate_bundle(build)[2],[])
 
+    def test_clean_render_removes_owned_outputs_before_drawing(self):
+        build=ws.build_path(self.repo,self.a)
+        build.mkdir(parents=True)
+        (build/'.archcoder-build').write_text(self.a['revision'])
+        (build/'obsolete.html').write_text('obsolete')
+        import zipfile
+        archive=build.parent/'dist/archcoder.zip'
+        archive.parent.mkdir()
+        with zipfile.ZipFile(archive,'w') as bundle:
+            bundle.writestr('as-is/.archcoder-build',self.a['revision'])
+            bundle.writestr('README.txt','ArchCoder offline diagrams\n')
+        other=ws.build_path(self.repo,self.t)
+        other.mkdir(parents=True)
+        (other/'other.html').write_text('keep')
+        with self.assertRaisesRegex(ValueError,'cannot be combined'):
+            ws.render(self.repo,'as-is',only=['checkout'],clean=True)
+        def draw(args):
+            self.assertTrue(args.force)
+            self.assertIsNone(args.only)
+            self.assertFalse((build/'obsolete.html').exists())
+            self.assertFalse(archive.exists())
+            self.assertTrue((build/'project.yaml').is_file())
+            return {'failed':[]}
+        with patch('blueprints.render',side_effect=draw),patch.object(ws,'refresh'):
+            ws.render(self.repo,'as-is',clean=True)
+        self.assertTrue((other/'other.html').is_file())
+        self.assertTrue((self.root/'as-is/project.yaml').is_file())
+
     def test_render_preserves_unowned_directory(self):
         build=ws.build_path(self.repo,self.a);build.mkdir(parents=True)
         (build/'notes.txt').write_text('keep me')
-        with self.assertRaisesRegex(ValueError,'unowned'):ws.render(self.repo,'as-is')
+        for clean in (False,True):
+            with self.assertRaisesRegex(ValueError,'unowned'):ws.render(self.repo,'as-is',clean=clean)
         self.assertEqual((build/'notes.txt').read_text(),'keep me')
 
     def test_semantic_difference_is_conservative_and_reviewed(self):

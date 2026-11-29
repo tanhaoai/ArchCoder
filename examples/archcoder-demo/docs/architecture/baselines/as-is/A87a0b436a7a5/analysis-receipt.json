@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "inventory": {
+    "schema_version": 1,
+    "sources": {
+      "repo": {
+        "kind": "files",
+        "root": ".",
+        "backend": "git",
+        "git": {
+          "state": "available",
+          "head": "2a291659963659f9c2e430fcebe75f702220c947",
+          "branch": "main",
+          "source_prefix": "examples/archcoder-demo/",
+          "dirty": false,
+          "status": []
+        },
+        "files": {
+          ".gitignore": {
+            "kind": "file",
+            "sha256": "2816099658d6cbb1d4729ab9754bb6ac7a529a6188a88c9bef7d2b07589cb37f"
+          },
+          "orders.py": {
+            "kind": "file",
+            "sha256": "96f2cc49f6f2fc66dbbed9508c7a7230defd27957fbe5f46755a4b66d836f981"
+          },
+          "requirements.md": {
+            "kind": "file",
+            "sha256": "33ad71bfa3474845ae44e7de0bb4c0f68916657fe7def058e26973c5927c32c8"
+          },
+          "schema.sql": {
+            "kind": "file",
+            "sha256": "cded987d79e8216b5a2b1b93dfdc90441ad05f36f75ee2916d4325a56b249a6b"
+          }
+        }
+      }
+    }
+  },
+  "coverage_sha256": "f9d3cbcb60a14b587d5a9be44a968c57a24f7c53354c6fe6f447c399bfa0cff4",
+  "note": "Rechecked the order CLI, SQLite schema and requirements; updated system ownership, data navigation and payment implementation views. Source behavior and existing comparison conclusions remain unchanged.",
+  "analysis_status": "complete",
+  "update": {
+    "requested": "auto",
+    "strategy": "incremental",
+    "reasons": [],
+    "changes": [],
+    "affected_evidence": [],
+    "baseline": "accepted-analysis",
+    "rendered_revision": null,
+    "architecture_changes": [],
+    "render_arguments": [],
+    "requires_inspection": true,
+    "next_step": "Inspect changed evidence, classify new files and follow contracts into unchanged consumers before analysis-accept"
+  }
+}

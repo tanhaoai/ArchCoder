@@ -4,7 +4,6 @@ mode: as-is
 scope: orders
 source: sources/as-is/components/content.puml
 layout_source: sources/as-is/components/layout.yaml
-description_name: 提交与扣款职责
 description: 提交编排、重复请求保护与扣款职责。
 theme: editorial-light
 entity_refs:
@@ -30,3 +29,4 @@ visual_strategy: presentation
 elements: []
 parent_view: containers
 focus_entity: orders
+parent_entity: orders

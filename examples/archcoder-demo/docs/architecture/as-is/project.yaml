@@ -90,10 +90,13 @@ view_plan:
   class:
     views:
     - order_model
+    - payment_model
     questions:
-    - 订单数据与核心逻辑
+    - 订单提交的数据结构与核心函数是什么
+    - 扣款组件由哪个函数实现
     rationale: Explains 订单数据与核心逻辑
-    split_axes: []
+    split_axes:
+    - responsibility
   context:
     views:
     - overview
@@ -119,5 +122,6 @@ views:
 - sources/as-is/order_model/view.yaml
 - sources/as-is/order_data/view.yaml
 - sources/as-is/order_lifecycle/view.yaml
+- sources/as-is/payment_model/view.yaml
 home: overview
-entry_entity: orders
+entry_entity: system

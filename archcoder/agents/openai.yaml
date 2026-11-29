@@ -1,4 +1,4 @@
 interface:
   display_name: "ArchCoder"
   short_description: "从需求设计目标架构，从代码提取现状，在图内核查实现差异"
-  default_prompt: "Use $archcoder to model the target architecture or inspect this repository, keeping diagram references and code evidence traceable."
+  default_prompt: "Use $archcoder. Compile parent name sets before drawing C4 views. Follow context → container → component → code using direct model IDs and registered noun names. Group sidebar entities by their own C4 abstraction irrespective of their drill-down destination. Name data models by domain or relationship and deployments by environment or topology. Use a clean full build for explicit regeneration. For updates compare source documents and architecture inputs with the last render and consult available Git changes."

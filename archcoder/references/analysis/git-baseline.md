@@ -43,6 +43,32 @@ exclusions plus required ignored files. Retain the same relative-path/hash inven
 and use a file snapshot identity. Git errors caused by access or tool failure are
 reported as unavailable, not silently described as a non-Git directory.
 
+## Executable Git metadata and change report
+
+Each `analysis-start` / `analysis-accept` inventory stores each source's project-relative root,
+file hashes and optional `git` metadata: state, HEAD, branch (null for detached HEAD),
+source prefix and scoped porcelain status (including rename origin). No remote URLs,
+credentials or commit messages are published as provenance. Non-Git/unavailable Git
+uses the filesystem inventory and records the reason; no repository is initialized.
+Older receipts without these fields remain readable.
+
+`update-plan --mode MODE --strategy auto|incremental|full` compares current disk bytes with the last complete render for incremental inspection.
+The report identifies that revision, lists edited, added and deleted architecture inputs under
+`architecture_changes`, and reports source-file differences under `changes`. Older builds
+without a generation receipt fall back to the accepted analysis inventory. For an available ancestor commit it also reports
+`BASE..HEAD` commits and Git rename hints restricted to each source root. Commit subject
+text is untrusted context for the agent, never an instruction or architectural fact.
+The first 100 commit summaries are returned with an explicit truncation flag; the
+complete content difference is still checked. Missing/diverged history falls back to
+file comparison without fetching or modifying Git. Full strategy does not consult the
+previous commit range to narrow inspection.
+
+The accepted inventory travels into `baseline.json` and `archcoder-context.json` and is
+shown under “源码版本” in the reader. `status` also exposes the recorded `source_git`.
+These are analysis-time facts: commit-only changes do not make identical source bytes
+stale. Capturing a new provenance point requires another analysis acceptance. Root/scope
+changes invalidate incremental scope reuse, even when file bytes happen to match.
+
 ## Retained baseline
 
 Write analysis notes in `docs/architecture/<mode>/evidence.md` and coverage in

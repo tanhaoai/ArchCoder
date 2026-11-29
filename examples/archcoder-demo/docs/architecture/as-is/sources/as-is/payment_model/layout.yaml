@@ -1,0 +1,6 @@
+schema_version: '3.1'
+view_id: payment_model
+engine: plantuml
+strategy: automatic
+constraints:
+  direction: left-to-right

@@ -9,31 +9,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from .common import SKILL, inside, output, write_json
 from .reader_legend import entries as legend_entries
 
-LEVELS = {'container': '容器级', 'component': '组件级', 'code': '代码级'}
-KIND_ORDER = {kind: i for i, kind in enumerate([
-    'context', 'landscape', 'container', 'deployment', 'component', 'class',
-    'er', 'data-flow', 'dynamic', 'sequence', 'activity', 'state'])}
-
-
-def navigation_groups(views, home):
-    table = {v['id']: v for v in views}
-    def level(view, seen=None):
-        if view.get('navigation_level'):
-            return view['navigation_level']
-        if view['kind'] in {'context', 'landscape', 'container', 'deployment'}:
-            return 'container'
-        if view['kind'] == 'component':
-            return 'component'
-        if view['kind'] == 'class':
-            return 'code'
-        seen = set() if seen is None else seen
-        parent = view.get('parent_view')
-        if parent in table and parent not in seen:
-            return level(table[parent], seen | {view['id']})
-        return 'container'
-    return [{'id': key, 'title': title, 'views': [v['id'] for v in sorted(
-        (v for v in views if v['id'] != home and level(v) == key),
-        key=lambda v: KIND_ORDER[v['kind']])]} for key, title in LEVELS.items()]
+from .view_directory import manifest_directory
 
 
 def annotate(svg, view):
@@ -101,7 +77,12 @@ def publish(root,model,manifest,build,tokens):
     table={v['id']:v for v in manifest['views']}
     navigation=list(table.values())
     catalog={e['id']:{**e,'views':[v['id'] for v in table.values() if e['id'] in v['entity_refs']]} for e in model['entities']}
-    payload={'entities':catalog,'views':table,'home':manifest['home'],'entry':manifest['entry_entity'],'relations':model['relations'],'evidence':model.get('evidence',[]),'requirements':model.get('requirements',[]),'navigation_groups':navigation_groups(navigation,manifest['home'])}
+    directory=manifest.get('directory') or manifest_directory(model, manifest)
+    payload={'entities':catalog,'views':table,'home':manifest['home'],'entry':manifest['entry_entity'],'relations':model['relations'],'evidence':model.get('evidence',[]),'requirements':model.get('requirements',[]),'navigation_groups':directory['groups'], 'structural_name_sets':directory['name_sets'], 'drill_targets':directory['drill_targets'], 'decomposition_scope':directory['decomposition_scope'], 'decomposition_gaps':directory['decomposition_gaps']}
+    if 'partial' in directory['decomposition_scope']:
+        # Show the declared slice and ownership gaps in the existing scope panel.
+        notes = ['局部结构范围 · ' + directory['decomposition_scope']['partial'], *directory['decomposition_gaps']]
+        model = {**model, 'limitations': [*model.get('limitations', []), *notes]}
     workflow_path=Path(root)/'archcoder-context.json'
     if workflow_path.exists():
         payload['workflow']=json.loads(workflow_path.read_text())
@@ -109,6 +90,10 @@ def publish(root,model,manifest,build,tokens):
         # Retain them in the baseline/context, rather than multiplying by every page.
         for base in [payload['workflow']['current'],*payload['workflow'].get('opposite_versions',[])]:
             base.pop('source_inventory',None)
+            base.pop('directory',None)
+            graph_report=base.pop('langgraphs',{})
+            if graph_report.get('diagnostics'):
+                base['langgraph_diagnostics']=graph_report['diagnostics']
             for gap in base.get('analysis',{}).get('gaps',[]):
                 if 'paths' in gap:
                     gap['path_count']=len(gap.pop('paths'))
@@ -129,6 +114,7 @@ def publish(root,model,manifest,build,tokens):
         # PlantUML turns a leading * into a vector bullet; retain its literal
         # meaning in authored notation explanations when converting to HTML.
         authored=inside(root,v['source']).read_text()
+        graph=json.loads(authored) if v['kind']=='langgraph' else None
         for block in re.findall(r'(?ms)^\s*legend\b[^\n]*\n(.*?)^\s*endlegend\b',authored):
             for line in block.splitlines():
                 if line.strip().startswith('* '):
@@ -151,6 +137,10 @@ def publish(root,model,manifest,build,tokens):
         crumbs=[];parent=v.get('parent_view')
         while parent:
             crumbs.insert(0,table[parent]);parent=table[parent].get('parent_view')
-        page=env.get_template('interactive.html.j2').render(model=model,view=v,svg=svg,dark_svg=dark_svg,css=css,js=js,payload=payload,home=home,prefix=prefix,navigation_groups=payload['navigation_groups'],views=navigation,crumbs=crumbs,page_title=page_title,page_entities=page_entities,legend=legend)
+        alternative_ids = dict.fromkeys(vid for g in directory['groups'] for row in g['entries']
+                                        if v['id'] in row.get('targets', []) for vid in row['targets']
+                                        if vid != v['id'])
+        alternatives = [table[vid] for vid in alternative_ids]
+        page=env.get_template('interactive.html.j2').render(alternatives=alternatives,model=model,view=v,graph=graph,svg=svg,dark_svg=dark_svg,css=css,js=js,payload=payload,home=home,prefix=prefix,navigation_groups=payload['navigation_groups'],views=navigation,crumbs=crumbs,page_title=page_title,page_entities=page_entities,legend=legend)
         output(root,'index.html' if home else f'views/{v["id"]}.html').write_text(page)
     return payload

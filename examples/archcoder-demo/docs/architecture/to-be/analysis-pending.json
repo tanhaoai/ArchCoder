@@ -3,7 +3,16 @@
   "sources": {
     "repo": {
       "kind": "files",
+      "root": ".",
       "backend": "git",
+      "git": {
+        "state": "available",
+        "head": "2a291659963659f9c2e430fcebe75f702220c947",
+        "branch": "main",
+        "source_prefix": "examples/archcoder-demo/",
+        "dirty": false,
+        "status": []
+      },
       "files": {
         ".gitignore": {
           "kind": "file",
@@ -23,5 +32,26 @@
         }
       }
     }
+  },
+  "update": {
+    "requested": "auto",
+    "strategy": "incremental",
+    "reasons": [],
+    "changes": [],
+    "affected_evidence": [],
+    "history": {
+      "repo": {
+        "available": false,
+        "reason": "No saved/current commit; compare file inventories",
+        "commits": [],
+        "paths": []
+      }
+    },
+    "baseline": "accepted-analysis",
+    "rendered_revision": null,
+    "architecture_changes": [],
+    "render_arguments": [],
+    "requires_inspection": true,
+    "next_step": "Inspect changed evidence, classify new files and follow contracts into unchanged consumers before analysis-accept"
   }
 }

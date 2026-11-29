@@ -1,0 +1,73 @@
+id: order_lifecycle
+kind: state
+mode: to-be
+scope: orders
+description_name: 订单状态流转
+description: 从已受理到扣款成功或拒绝的合法状态。
+source: sources/to-be/order_lifecycle/content.puml
+layout_source: sources/to-be/order_lifecycle/layout.yaml
+theme: editorial-light
+entity_refs:
+- order_rows
+alias_map:
+  order_rows: order_rows
+relation_refs: []
+evidence_refs: &id001
+- ev_duplicate_req
+- ev_status_req
+- ev_conflict_req
+requirement_refs:
+- req_status
+local_aliases:
+- pending
+- paid
+- declined
+notation: UML State
+constructs:
+- initial
+- failure
+- state
+- transition
+visual_strategy: strict-semantic
+parent_view: containers
+elements:
+- id: pending
+  kind: state
+  label: 待扣款
+  evidence_refs: *id001
+  requirement_refs:
+  - req_status
+- id: paid
+  kind: state
+  label: 扣款成功
+  evidence_refs: *id001
+  requirement_refs:
+  - req_status
+- id: declined
+  kind: state
+  label: 扣款拒绝
+  evidence_refs: *id001
+  requirement_refs:
+  - req_status
+- id: accept
+  kind: transition
+  label: 提交订单并持久化
+  evidence_refs: *id001
+  requirement_refs:
+  - req_status
+- id: charged
+  kind: transition
+  label: 消费者处理成功
+  evidence_refs: &id002
+  - ev_requirements
+  - ev_duplicate_req
+  - ev_status_req
+  - ev_conflict_req
+  requirement_refs:
+  - req_status
+- id: rejected
+  kind: transition
+  label: 消费者处理被拒绝
+  evidence_refs: *id002
+  requirement_refs:
+  - req_status

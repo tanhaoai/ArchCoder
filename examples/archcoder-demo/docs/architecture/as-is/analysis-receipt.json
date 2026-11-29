@@ -5,7 +5,16 @@
     "sources": {
       "repo": {
         "kind": "files",
+        "root": ".",
         "backend": "git",
+        "git": {
+          "state": "available",
+          "head": "2a291659963659f9c2e430fcebe75f702220c947",
+          "branch": "main",
+          "source_prefix": "examples/archcoder-demo/",
+          "dirty": false,
+          "status": []
+        },
         "files": {
           ".gitignore": {
             "kind": "file",
@@ -27,7 +36,20 @@
       }
     }
   },
-  "coverage_sha256": "2cdd4748879236e82ef53d5c3805df3a30c21577c94b5c435ecfdc0befd6d038",
-  "note": "核对 CLI、SQLite DDL、重复请求、状态流转与异步目标；本地模拟支付。",
-  "analysis_status": "complete"
+  "coverage_sha256": "f9d3cbcb60a14b587d5a9be44a968c57a24f7c53354c6fe6f447c399bfa0cff4",
+  "note": "Rechecked the order CLI, SQLite schema and requirements; updated system ownership, data navigation and payment implementation views. Source behavior and existing comparison conclusions remain unchanged.",
+  "analysis_status": "complete",
+  "update": {
+    "requested": "auto",
+    "strategy": "incremental",
+    "reasons": [],
+    "changes": [],
+    "affected_evidence": [],
+    "baseline": "accepted-analysis",
+    "rendered_revision": null,
+    "architecture_changes": [],
+    "render_arguments": [],
+    "requires_inspection": true,
+    "next_step": "Inspect changed evidence, classify new files and follow contracts into unchanged consumers before analysis-accept"
+  }
 }

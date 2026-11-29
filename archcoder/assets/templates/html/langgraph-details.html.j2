@@ -1,0 +1,6 @@
+{% set src = payload.workflow.current.code_files.get(graph.file, {}) %}
+{% macro line(n) %}{% if src.page %}<a href="{{ prefix }}{{ src.page }}#L{{ n }}">L{{ n }}</a>{% else %}L{{ n }}{% endif %}{% endmacro %}
+<details class="scope-details" open><summary>节点与路由依据</summary>
+<p><code>{{ graph.file }}</code> · {{ line(graph.line) }} · 状态类型 <code>{{ graph.state }}</code></p>
+<ul>{% for name, node in graph.nodes.items() %}<li><code>{{ name }}</code> → <code>{{ node.action }}</code> · {{ line(node.line) }}</li>{% endfor %}</ul>
+<ul>{% for e in graph.edges %}<li><code>{{ e.source }}</code> → <code>{{ e.target }}</code>{% if e.label %} · {{ e.label }}{% endif %} · {{ line(e.line) }}</li>{% endfor %}</ul>{% for note in graph.notes %}<p>{{ note }}</p>{% endfor %}</details>

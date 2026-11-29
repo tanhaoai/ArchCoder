@@ -71,7 +71,7 @@ def decorate(svg, view, tokens):
 
 
 def write_page(root, model, view, svg, tokens):
-    env=Environment(loader=FileSystemLoader(SKILL/"assets/templates/html"),autoescape=select_autoescape())
+    env=Environment(loader=FileSystemLoader(SKILL/"assets/templates/html"),autoescape=True)
     page=env.get_template("diagram.html.j2").render(model=model,view=view,svg=svg,tokens=tokens)
     path=output(root,f'generated/previews/{view["id"]}.html');path.write_text(page,encoding="utf-8")
     return path

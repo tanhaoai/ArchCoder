@@ -1,0 +1,36 @@
+id: order_data
+kind: er
+mode: to-be
+scope: orders
+description_name: 订单与扣款记录
+description: 点击订单表、扣款表或外键查看字段与约束。
+source: sources/to-be/order_data/content.puml
+layout_source: sources/to-be/order_data/layout.yaml
+theme: editorial-light
+entity_refs:
+- order_rows
+- payment_rows
+alias_map:
+  order_rows: order_rows
+  payment_rows: payment_rows
+relation_refs:
+- payment_order
+evidence_refs:
+- ev_duplicate_req
+- ev_status_req
+- ev_conflict_req
+requirement_refs:
+- req_unique
+- req_money
+- req_status
+- req_conflict
+local_aliases: []
+notation: IE / Crow's Foot
+constructs:
+- table
+- foreign-key
+- cardinality
+visual_strategy: strict-semantic
+parent_view: containers
+elements: []
+parent_entity: order_db

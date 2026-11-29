@@ -9,9 +9,9 @@ description: 订单调用方与本地订单系统。
 theme: editorial-light
 entity_refs:
 - caller
-- orders
+- system
 relation_refs:
-- submit
+- use_system
 evidence_refs:
 - ev_requirements
 - ev_money_req
@@ -21,7 +21,7 @@ requirement_refs:
 - req_money
 alias_map:
   caller: caller
-  orders: orders
+  system: system
 local_aliases: []
 notation: C4 Context
 constructs: []

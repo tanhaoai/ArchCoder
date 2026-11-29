@@ -23,3 +23,10 @@ requires manual review; rendering does not prove it.
 
 Apply the [core coverage decisions](../analysis/core-coverage.md) when selecting or
 omitting this view; retain the owner, architectural question and evidence in coverage.md.
+
+For the component-level interface view of an external dependency or logical store,
+bind `dependency_interfaces` to its identity in the container diagram. The
+generated title is the registered container name followed by `-接口`. Draw the
+consuming components inside their actual application boundaries and link each
+operation to the consumer's implementation in its existing code view. Include the
+dependency's technology and responsibility plus source evidence for each use.

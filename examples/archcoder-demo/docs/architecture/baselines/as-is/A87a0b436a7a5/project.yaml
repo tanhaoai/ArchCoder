@@ -1,0 +1,127 @@
+schema_version: '3.1'
+coverage:
+  component:
+    status: insufficient-evidence
+    reason: Await rendering and review
+  sequence:
+    status: insufficient-evidence
+    reason: Await rendering and review
+  state:
+    status: insufficient-evidence
+    reason: Await rendering and review
+  data-flow:
+    status: not-applicable
+    reason: Outside this example scope
+  container:
+    status: insufficient-evidence
+    reason: Await rendering and review
+  deployment:
+    status: not-applicable
+    reason: Outside this example scope
+  er:
+    status: insufficient-evidence
+    reason: Await rendering and review
+  activity:
+    status: not-applicable
+    reason: Outside this example scope
+  class:
+    status: insufficient-evidence
+    reason: Await rendering and review
+  context:
+    status: insufficient-evidence
+    reason: Await rendering and review
+  landscape:
+    status: not-applicable
+    reason: Outside this example scope
+  dynamic:
+    status: not-applicable
+    reason: Outside this example scope
+view_plan:
+  component:
+    views:
+    - components
+    questions:
+    - 提交与扣款职责
+    rationale: Explains 提交与扣款职责
+    split_axes: []
+  sequence:
+    views:
+    - checkout
+    questions:
+    - 提交与扣款
+    rationale: Explains 提交与扣款
+    split_axes: []
+  state:
+    views:
+    - order_lifecycle
+    questions:
+    - 订单状态流转
+    rationale: 从已受理到扣款成功或拒绝的合法状态。
+    split_axes: []
+  data-flow:
+    views: []
+    questions: []
+    rationale: Outside example scope
+    split_axes: []
+  container:
+    views:
+    - containers
+    questions:
+    - 订单应用边界
+    rationale: Explains 订单应用边界
+    split_axes: []
+  deployment:
+    views: []
+    questions: []
+    rationale: Outside example scope
+    split_axes: []
+  er:
+    views:
+    - order_data
+    questions:
+    - 订单与扣款记录
+    rationale: 点击订单表、扣款表或外键查看字段与约束。
+    split_axes: []
+  activity:
+    views: []
+    questions: []
+    rationale: Outside example scope
+    split_axes: []
+  class:
+    views:
+    - order_model
+    - payment_model
+    questions:
+    - 订单提交的数据结构与核心函数是什么
+    - 扣款组件由哪个函数实现
+    rationale: Explains 订单数据与核心逻辑
+    split_axes:
+    - responsibility
+  context:
+    views:
+    - overview
+    questions:
+    - 系统边界
+    rationale: Explains 系统边界
+    split_axes: []
+  landscape:
+    views: []
+    questions: []
+    rationale: Outside example scope
+    split_axes: []
+  dynamic:
+    views: []
+    questions: []
+    rationale: Outside example scope
+    split_axes: []
+views:
+- sources/as-is/overview/view.yaml
+- sources/as-is/containers/view.yaml
+- sources/as-is/components/view.yaml
+- sources/as-is/checkout/view.yaml
+- sources/as-is/order_model/view.yaml
+- sources/as-is/order_data/view.yaml
+- sources/as-is/order_lifecycle/view.yaml
+- sources/as-is/payment_model/view.yaml
+home: overview
+entry_entity: system

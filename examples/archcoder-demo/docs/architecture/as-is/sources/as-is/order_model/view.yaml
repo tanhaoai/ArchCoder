@@ -4,7 +4,6 @@ mode: as-is
 scope: orders
 source: sources/as-is/order_model/content.puml
 layout_source: sources/as-is/order_model/layout.yaml
-description_name: 订单数据与核心逻辑
 description: 打开派生自 AST 的函数签名，跳转到对应源码。
 theme: editorial-light
 entity_refs:
@@ -77,3 +76,4 @@ code_elements:
   submit_function: fact_0c18c6debaafbde6eca3b7df
   charge_function: fact_1cdf565d6e3f654c88de2f96
   lookup_function: fact_eb69f61ffe0f08cf48750258
+parent_entity: submission

@@ -1,0 +1,31 @@
+id: payment_model
+kind: class
+mode: as-is
+scope: orders
+source: sources/as-is/payment_model/content.puml
+layout_source: sources/as-is/payment_model/layout.yaml
+description: 扣款函数的签名与源码依据。
+theme: editorial-light
+entity_refs:
+- payment
+- charge_impl
+relation_refs: []
+evidence_refs:
+- ev_submit
+- ev_fact_1cdf565d6e3f654c88de2f96
+- ev_charge
+requirement_refs:
+- req_async
+- req_unique
+- req_money
+alias_map:
+  payment: payment
+  charge_impl: charge_impl
+local_aliases: []
+notation: UML
+constructs: []
+visual_strategy: strict-semantic
+elements: []
+parent_view: components
+focus_entity: payment
+parent_entity: payment

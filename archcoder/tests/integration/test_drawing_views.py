@@ -39,6 +39,22 @@ class DrawingViews(unittest.TestCase):
   self.mf['entry_entity']='store';self.save()
   self.assertTrue(any('Homepage must contain' in e for e in validate_bundle(self.root)[2]))
 
+ def test_container_overview_is_linked_directly_from_sidebar(self):
+  overview=next(v for v in self.mf['views'] if v['kind']=='container')
+  svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><g/></svg>'
+  output=self.root/'rendered';output.mkdir(exist_ok=True)
+  for vid in [self.mf['home'],overview['id']]:
+   (output/(vid+'.svg')).write_text(svg)
+  publish(self.root,self.model,self.mf,{},load_tokens(self.root))
+  for page,prefix in [(self.root/'index.html',''),(self.root/'views'/(overview['id']+'.html'),'../')]:
+   nav=page.read_text().split('<nav ',1)[1].split('</nav>',1)[0]
+   self.assertIn('>系统上下文</a>',nav)
+   containers=nav.split('data-view-group="container"',1)[1].split('<h3',1)[0]
+   self.assertIn(f'href="{prefix}views/{overview["id"]}.html"',containers)
+   self.assertIn('>容器图</a>',containers)
+   self.assertNotIn('>Derived index</span>',nav)
+   self.assertNotIn('ref=entity:store',nav)
+
  def test_legacy_bundle_can_omit_unselected_new_kinds(self):
   for field in ['coverage','view_plan']:
    for kind in ['landscape','dynamic']:self.mf[field].pop(kind)

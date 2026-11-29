@@ -300,6 +300,31 @@
       "prefix": "T",
       "scope": "to-be:order_lifecycle",
       "number": 3
+    },
+    "entity:system": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 9
+    },
+    "entity:charge_impl": {
+      "prefix": "E",
+      "scope": "project",
+      "number": 10
+    },
+    "relation:use_system": {
+      "prefix": "R",
+      "scope": "project",
+      "number": 5
+    },
+    "as-is:view:payment_model": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 15
+    },
+    "to-be:view:payment_model": {
+      "prefix": "V",
+      "scope": "project",
+      "number": 16
     }
   }
 }

@@ -6,7 +6,7 @@ root=Path(sys.argv[1]).resolve()
 report={'status':'failed','checks':[]}
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(headless=True);page=b.new_page(viewport={'width':1440,'height':1000})
+  b=p.chromium.launch(headless=True);page=b.new_page(viewport={'width':1440,'height':1000},reduced_motion='reduce')
   errors=[];remote=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   def route(r):
@@ -49,16 +49,22 @@ try:
    assert page.locator('#detail h2').is_visible()
    report['checks'].append('Overview-only entry opens details')
   assert page.locator('h1').inner_text()
+  if page.locator('#close-detail').is_visible():page.locator('#close-detail').click()
+  page.get_by_role('button',name='放大',exact=True).click()
+  before_box=surface.bounding_box();before_zoom=drawing.get_attribute('viewBox')
   page.locator('#search').fill(entry);page.locator('#results button').first.click()
   assert page.locator('.highlight').count()>0
   if len(d['entities'][entry]['views'])>1:
    assert page.locator('#detail a').count()>0
   diagram=page.locator('.diagram').first.bounding_box();panel=page.locator('aside').bounding_box()
-  assert diagram['x']+diagram['width']<=panel['x'],(diagram,panel)
-  page.locator('#close-detail').click();assert page.locator('#overview').is_visible()
-  assert page.locator('.diagram').first.bounding_box()==diagram
+  assert diagram['x']+diagram['width']>panel['x'],(diagram,panel)
+  for key in ('x','width','height'):assert diagram[key]==before_box[key]
+  assert drawing.get_attribute('viewBox')==before_zoom
+  page.locator('#close-detail').click();expect(page.locator('aside')).to_be_hidden()
+  for key in ('x','width','height'):assert surface.bounding_box()[key]==before_box[key]
+  assert drawing.get_attribute('viewBox')==before_zoom
   page.locator('#search').fill(entry);page.locator('#results button').first.click()
-  report['checks'].append('right detail column never overlaps or shifts canvas')
+  report['checks'].append('right drawer overlays canvas and preserves its size and zoom')
   page.locator('#security').check();assert '安全与权限' in page.locator('#detail').inner_text()
   page.locator('#operations').check();assert '运行与质量' in page.locator('#detail').inner_text()
   report['checks']+=['stable-ID search and highlight','entity details / related views','two hint layers']
@@ -108,7 +114,7 @@ try:
     before=page.url;leaves.first.click(force=True);assert page.url==before;assert not page.locator('#drilldown').is_visible()
    page.goto(url.as_uri());page.screenshot(path=str(root/'validation'/(v['id']+'-interactive.png')),full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.goto((root/'index.html').as_uri());page.locator('#search').fill(entry);page.locator('#results button').first.click()
-  main=page.locator('main').bounding_box();panel=page.locator('aside').bounding_box();assert panel['y']>=main['y']+main['height']
+  panel=page.locator('aside');expect(panel).to_have_css('position','fixed');expect(panel).to_have_css('right','0px')
   page.screenshot(path=str(root/'validation/mobile.png'),full_page=True)
   assert not errors,errors;assert not remote,remote
   report['checks']+=['all pages keyboard selection','mobile layout captured','no remote requests','no JavaScript errors'];report['status']='passed';report['navigation_outputs']=json.loads((root/'build-manifest.json').read_text()).get('navigation_outputs',{});b.close()

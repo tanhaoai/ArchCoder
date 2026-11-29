@@ -1,8 +1,9 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync(__dirname+'/../assets/templates/html/navigation.js','utf8');
 const events={},shapes=[{},{}];let resize;
-const svg=shapes.map(attrs=>({getAttribute:()=> '0 0 1000 500',setAttribute:(k,v)=>attrs[k]=v}));
-const canvas={clientWidth:1000,clientHeight:500,querySelectorAll:()=>svg,append(){},setPointerCapture(){},hasPointerCapture:()=>false,classList:{add(){},remove(){}},addEventListener:(k,v)=>events[k]=v,getBoundingClientRect:()=>({left:0,top:0,width:1000,height:500})};
+const bounds=()=>({left:0,top:0,width:1000,height:500});
+const svg=shapes.map(attrs=>({getBoundingClientRect:bounds,getAttribute:()=> '0 0 1000 500',setAttribute:(k,v)=>attrs[k]=v}));
+const canvas={clientWidth:1000,clientHeight:500,querySelector:()=>null,querySelectorAll:()=>svg,append(){},setPointerCapture(){},hasPointerCapture:()=>false,classList:{add(){},remove(){}},addEventListener:(k,v)=>events[k]=v,getBoundingClientRect:()=>({left:0,top:0,width:1000,height:500})};
 const stub=()=>({setAttribute(){}}),zoom={};
 const ctx=vm.createContext({document:{querySelector:()=>canvas,createElement:stub},el:stub,$:()=>zoom,ResizeObserver:class{constructor(f){resize=f;}observe(){}}});
 vm.runInContext(source.slice(source.indexOf(' // Shared viewBox'),source.indexOf(' function theme(')),ctx);resize();
@@ -18,7 +19,7 @@ vm.runInContext('zoomViewport(1e6)',ctx);assert.equal(box()[2],1080/8);vm.runInC
 console.log('PASS: fit, anchored zoom, shared themes, drag, click suppression and zoom bounds');
 // A presentation sheet's empty margins must not shrink native diagrams on phones.
 const nativeContext=vm.createContext({document:{querySelector:()=>({...canvas,querySelectorAll:()=>nativeSvg}),createElement:stub},el:stub,$:()=>zoom,ResizeObserver:class{constructor(f){resize=f;}observe(){}}});
-const nativeSvg=shapes.map(attrs=>({getAttribute:()=> '0 0 1000 500',setAttribute:(k,v)=>attrs[k]=v,querySelectorAll:()=>[{getBBox:()=>({x:10,y:20,width:200,height:300}),transform:{baseVal:{consolidate:()=>null}}}],createSVGPoint:()=>({x:0,y:0})}));
+const nativeSvg=shapes.map(attrs=>({getBoundingClientRect:bounds,getAttribute:()=> '0 0 1000 500',setAttribute:(k,v)=>attrs[k]=v,querySelectorAll:()=>[{getBBox:()=>({x:10,y:20,width:200,height:300}),transform:{baseVal:{consolidate:()=>null}}}],createSVGPoint:()=>({x:0,y:0})}));
 vm.runInContext(source.slice(source.indexOf(' // Shared viewBox'),source.indexOf(' function theme(')),nativeContext);resize();
 const nativeBox=box();assert.equal(nativeBox[0]+nativeBox[2]/2,110);assert.equal(nativeBox[1]+nativeBox[3]/2,170);assert.ok(nativeBox[2]<1000,'Fit the actual native content instead of sheet margins');
 console.log('PASS: native content fit preserves center and excludes sheet margins');

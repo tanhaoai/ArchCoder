@@ -39,7 +39,10 @@ IDs and view IDs; track a gap even if the UI correctly disables drilling into it
 
 ## Component selection and splitting
 
-Assess every application container, not just the backend. Record one decision:
+For a system-wide As-Is request, the ownership gate in
+[the As-Is workflow](../workflows/as-is.md#system-scope-and-ownership) checks every internal
+application and component, including those missing from a parent diagram. For a
+limited slice, assess each applicable container and record one decision:
 component overview/slice required, adequately covered by a named component view, outside
 scope, or unknown. There must still be a component view for the mode.
 A container requires component explanation when its core outcome depends on distinct
@@ -72,8 +75,8 @@ with real symbols, evidence and references drawn in class views.
 For non-object-oriented code, show real functions/modules/records with explicit notation;
 do not manufacture classes. Data-only classes do not explain orchestration by themselves.
 Use sequence/activity/state/data-model views for their separate questions; they cannot replace
-the mandatory class/code view. A simple adapter need not have its own standalone diagram,
-but identify the focused class view that already covers its core role. Keep unmapped
+the mandatory class/code view. For a system-wide As-Is view, bind each component to its scoped class/code
+view or its evidenced LangGraph implementation, including simple adapters. Keep unmapped
 or uninspected core responsibilities as gaps. Do not call unknown security scope safe.
 
 ## Stop criteria and count explanation

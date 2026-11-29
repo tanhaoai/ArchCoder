@@ -18,7 +18,7 @@
 | 系统上下文图 | 必需 | 需要绘制 | 系统边界、用户与外部依赖是什么？ | overview | Explain 系统边界、用户与外部依赖是什么？ within the declared order sample.; ev_requirements |
 | 容器图 | 必需 | 需要绘制 | 逻辑应用、运行边界与存储如何协作？ | containers | Explain 逻辑应用、运行边界与存储如何协作？ within the declared order sample.; ev_requirements |
 | 组件图 | 必需 | 需要绘制 | 各应用的核心职责、接口和状态由哪些组件负责？ | components | Explain 各应用的核心职责、接口和状态由哪些组件负责？ within the declared order sample.; ev_requirements |
-| 类图 | 必需 | 需要绘制 | 核心逻辑与安全风险涉及哪些代码对象及其关系？ | order_model | Explain 核心逻辑与安全风险涉及哪些代码对象及其关系？ within the declared order sample.; ev_requirements |
+| 类图 | 必需 | 需要绘制 | 核心逻辑与安全风险涉及哪些代码对象及其关系？ | order_model, payment_model | Explain 核心逻辑与安全风险涉及哪些代码对象及其关系？ within the declared order sample.; ev_requirements |
 | 时序图 | 必需 | 需要绘制 | 核心场景如何从入口完成，失败与异步交互怎样处理？ | checkout | Explain 核心场景如何从入口完成，失败与异步交互怎样处理？ within the declared order sample.; ev_requirements |
 | 状态图 | 按需 | 需要绘制 | 是否存在需要单独说明的生命周期与合法状态转换？ | order_lifecycle | 明确订单状态及转换路径。; ev_duplicate_req, ev_status_req, ev_conflict_req |
 | 数据流图 | 按需 | 已有图覆盖 | 数据转换、存储或信任边界是否需要独立解释？ | checkout | 提交、金额读取与结果存储在 checkout 中有具体交互。; ev_requirements |

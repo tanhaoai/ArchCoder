@@ -6,7 +6,7 @@ description: >-
   element references, and review implementation differences inside either diagram page.
 compatibility: >-
   Requires Python 3.11+, Java 17+, Graphviz, fontconfig, CJK fonts, and
-  Playwright Chromium. Git is needed for repository source discovery.
+  Playwright Chromium. Git is optional and enables commit-aware source updates.
   Setup may require network access. Generation and reading work offline after setup.
 metadata:
   version: "0.4.1"
@@ -28,7 +28,9 @@ environment; users need not write model YAML or execute the rendering commands t
 Use a detected Python 3.11+ interpreter with the installed `run.py` as the common entry
 point on every host. It selects the skill's virtual environment and enables UTF-8;
 shell activation and executable-file permissions are unnecessary. The `archcoder`
-shell wrapper is optional on macOS/Linux. For setup, missing dependencies or host
+shell wrapper is optional on macOS/Linux. Generation requires Python 3.11+, Java 17+, Graphviz, fontconfig, CJK fonts,
+Playwright Chromium and Git for repository source discovery. Setup may require network
+access. Generation and reading work offline after setup. For setup, missing dependencies or host
 changes, read [platform setup and validation](references/platforms.md).
 Return the resulting page links and actual check status. Explain any incomplete
 environment setup.
@@ -42,8 +44,20 @@ below and update the canonical inputs before regenerating affected output.
   content baseline, inspect entry points, wiring and relevant implementations. Use
   IDE/LSP symbol resolution when available; disclose static-reading fallbacks and consult
   [language support](references/analysis/language-support.md) before making language capability claims.
-- Changed requirements/code: read [updates](references/workflows/update.md), follow
-  evidence and contract impact into unchanged consumers, and preserve unaffected IDs.
+- Explicit regeneration (including “重新生成”, “全量生成”, or “regenerate”): run
+  `analysis-start --mode MODE --strategy full`, inspect the entire declared scope again,
+  then `render --mode MODE --clean`. A request to delete previous output and regenerate
+  uses this clean build. It removes the mode’s generated files after source validation. Preserve stable concept IDs, but
+  do not substitute incremental inspection or cached rendering for this request.
+- Explicit incremental updates (including “增量更新”): read [updates](references/workflows/update.md),
+  run `update-plan --mode MODE --strategy incremental`, then start analysis with the same
+  strategy. Follow changed evidence and contract impact into unchanged consumers.
+  If the report requires full analysis, explain the missing baseline/scope reason and
+  perform that fallback; never describe it as a successful incremental update.
+- Unqualified updates to existing diagrams: use `--strategy auto`. Compare source documents and architecture inputs to the last complete render,
+  including additions, changes and deletions. Use Git history when available. Fall back
+  to an accepted scoped analysis inventory for older builds; otherwise perform full scoped analysis. Git is an
+  optional source of commit/rename context, not a prerequisite or a correctness gate.
 - A diagram reference, feedback request, or target/implementation comparison: read
   [review and feedback](references/workflows/review.md) and [element addresses](references/element-addresses.md).
 
@@ -62,7 +76,7 @@ when the user's programming task authorizes them, then re-analyze the resulting 
 2. Read [drawing rules](references/c4-conventions.md) and [view selection](references/diagram-selection.md).
    Execute the selection procedure for all 12 diagram kinds in each mode and record the
    decisions in coverage.yaml. Context, container, component, class/code and sequence are
-   mandatory; class views cover core logic and identified security-risk code. Persistent
+   mandatory for ArchCoder coverage; C4 itself makes component and code diagrams optional. Class views cover core logic and identified security-risk code. Persistent
    storage also requires a [data model diagram](references/diagram-types/er.md) (internal kind `er`),
    with compact key fields and clickable full table/relationship details. Other kinds
    may be required, covered by a named other view, inapplicable, unassessed or evidence-limited.
@@ -71,8 +85,38 @@ when the user's programming task authorizes them, then re-analyze the resulting 
    verification contract in [extraction reliability](references/analysis/extraction-reliability.md).
    For As-Is declarations, execute [source extraction](references/analysis/source-extraction.md)
    before authoring classes or explicit SQL schemas; bind supported facts and retain parser gaps.
+   For system-wide As-Is, declare every owned implementation directory in `extraction.roots`,
+   run `extract` and `extract-check`, and inspect uncovered or unsupported code. A prior
+   `extraction.files` list or evidence selection alone does not establish source coverage.
    Read per-type drawing references for selected views.
-3. Author `model/architecture.yaml`, `project.yaml`, and per-view sources/layout/descriptors
+3. For each view identify its subject, the elements actually drawn and the question answered.
+   In HTML, use the topic alone in the sidebar and “diagram kind · topic” for the page heading.
+   Use distinct, stable colors for the level headings in both light and dark themes.
+   Group sidebar links by the diagram they open. Label the context and container overviews
+   系统上下文 and 容器图. Component-level entries use container names and open component
+   block diagrams. Code-level entries open class/code views. List each execution graph once under
+   LangGraph 图 and retain its owner drill-down. Keep each C4 entity at its modeled abstraction inside the drawing.
+   System-wide As-Is validation starts at the entry system by default and follows model
+   ownership. Depict and expand each internal application into components and each internal
+   component into evidenced implementation. A store opens a data model showing its own
+   tables or file records. For a dependency container used through documented calls,
+   add a component-level `dependency_interfaces` projection named `<container>-接口`.
+   Bind each operation to an internal consumer, its code diagram, implementation and
+   source evidence as specified in [the reader contract](references/interactive.md#dependency-interface-views).
+   Every code directory entry opens a real diagram. Only containers
+   depicted with proven external ownership may have gray component-level entries. External
+   people and software systems can remain inert on the canvas. See
+   [system scope and ownership](references/workflows/as-is.md#system-scope-and-ownership). Preserve the directory scroll position when a reader follows a sidebar link.
+   Register systems, containers and components with concise architectural nouns such as
+   数据库, 文件存储 and 本地推理服务. Before drawing, run `run.py name-sets --mode as-is|to-be`.
+   Select the child's `parent_view` and `parent_entity` from the emitted ID/name pairs.
+   Follow context → container → component → code. The compiler checks direct ownership,
+   depiction and parent kind before rendering, and supplies the registered name as the title.
+   Multiple projections of one entity share that name and distinguish their questions in `scope`.
+   Name data models by the data domain or relationship (资料版本与校验记录); name deployments
+   by environment and topology (本地开发拓扑). Put the question in `scope` and detail in
+   `description`. Use the [directory rules](references/interactive.md) for behavioral views.
+   Author `model/architecture.yaml`, `project.yaml`, and per-view sources/layout/descriptors
    under `docs/architecture/<mode>/`. Follow [ownership](references/source-of-truth.md) and
    [as-code authoring](references/as-code.md). Keep logical containers separate from
    environment-specific deployment instances. Use stable identities for unchanged concepts;
@@ -130,6 +174,10 @@ mark it for review with reasons. Declare additional contract dependencies explic
 `refresh` updates
 inline comparisons and stale notices without reinterpreting code; `status` checks the current
 workspace. Static HTML reports freshness as of its last publication and does not watch files.
+Accepted source inventories retain optional Git HEAD, branch and scoped worktree status;
+this provenance is also embedded in architecture pages under “源码版本”. Commit history
+helps select inspection work; current file hashes remain authoritative for dirty or
+non-Git sources. Historical receipts without Git metadata remain readable.
 Commit authored modes, identity ledger, comparison reviews and feedback as appropriate;
 Git supplies their history. Generated baseline fingerprints are internal validation data.
 The page can dismiss and restore erroneous alerts in browser-local storage; this does not

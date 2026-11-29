@@ -1,0 +1,38 @@
+id: containers
+kind: container
+mode: to-be
+scope: orders
+source: sources/to-be/containers/content.puml
+layout_source: sources/to-be/containers/layout.yaml
+description: Python 命令行应用与 SQLite 持久化边界。
+theme: editorial-light
+entity_refs:
+- caller
+- orders
+- order_db
+- system
+relation_refs:
+- submit
+- order_persistence
+evidence_refs:
+- ev_requirements
+- ev_duplicate_req
+- ev_status_req
+- ev_conflict_req
+requirement_refs:
+- req_async
+- req_unique
+- req_money
+alias_map:
+  caller: caller
+  orders: orders
+  order_db: order_db
+  system: system
+local_aliases: []
+notation: C4 Container
+constructs: []
+visual_strategy: presentation
+elements: []
+parent_view: overview
+parent_entity: system
+focus_entity: system

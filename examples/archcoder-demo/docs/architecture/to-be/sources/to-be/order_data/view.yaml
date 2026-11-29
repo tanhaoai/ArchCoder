@@ -32,5 +32,5 @@ constructs:
 - cardinality
 visual_strategy: strict-semantic
 parent_view: containers
-navigation_level: container
 elements: []
+parent_entity: order_db

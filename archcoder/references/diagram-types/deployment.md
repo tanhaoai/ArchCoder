@@ -1,5 +1,9 @@
 # Deployment view
 
+Name each view for its environment, site or infrastructure topology, for example
+本地开发拓扑 or 生产集群拓扑. Use the description for start-up steps and individual hosts.
+
+
 Scope: normally one software system in one named environment. Development, test, staging
 and production have separate views when their topology differs. Widen to multiple systems
 only when shared infrastructure is the question. Identify the environment in scope/title.

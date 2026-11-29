@@ -33,12 +33,12 @@ class V3(unittest.TestCase):
   for mode in ('as-is','to-be'):
    root=self.demo_build(mode)
    _,mf,errors=validate_bundle(root);self.assertEqual(errors,[])
-   data=json.loads((root/'manifest.json').read_text());self.assertEqual([g['id'] for g in data['navigation_groups']],['container','component','code'])
+   data=json.loads((root/'manifest.json').read_text());self.assertEqual([g['id'] for g in data['navigation_groups']],['system','container','component','code','langgraph','behavior','data','deployment','unclassified'])
    self.assertEqual(sum(v['kind']=='context' for v in mf['views']),1)
    for page in [root/'index.html',*root.glob('views/*.html')]:
     p=Links();p.feed(page.read_text());self.assertEqual(len(p.ids),len(set(p.ids)),str(page))
     for link in p.links:
-     if not link or link.startswith('#'):continue
+     if not link or link.startswith(('#','data:image/svg+xml,')):continue
      self.assertNotIn('://',link);self.assertTrue((page.parent/urlsplit(link).path).exists(),(page,link))
    for v in mf['views']:
     for suffix in ['.svg','.dark.svg']:
